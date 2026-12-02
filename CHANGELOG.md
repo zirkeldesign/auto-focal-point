@@ -9,6 +9,7 @@
 - `wp auto-focal-point import-theia` copies Theia Smart Thumbnails points.
 - `auto_focal_point_get_position(int $id): ?array` in `functions.php`, the public read API for themes (and the base for a `TstPostOptions` compatibility shim outside this plugin).
 - Cache-busting after a recrop: `?afp=N` from `_auto_focal_point_rev` on image src, srcset and saved content src; stale `.webp`/`.avif` siblings of sub-sizes are deleted first so optimisers like EWWW write fresh ones (`Crop/CacheBust`).
+- WP Retina 2x: its `@2x` copies of sub-sizes (and their `.webp`/`.avif`) are deleted before a recrop, since Retina 2x skips an existing one; `CropHooks::forget` runs last on `wp_generate_attachment_metadata`, so resizes inside that filter still crop on the point regardless of plugin load order.
 - REST updates that change `_auto_focal_point` recrop (`Crop/RestRecrop`); PHP writes such as the Theia import do not.
 - A recrop runs under a per-attachment lock; a save during a run is deferred to one `auto_focal_point_recrop` cron event. The picker holds changes back until clicks and spinner steps settle.
 - Images edited in core's image editor recrop from the edited file instead of reverting to the original upload.

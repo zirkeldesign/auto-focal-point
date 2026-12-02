@@ -34,6 +34,11 @@ wp core install --path="$WPDIR" --url=http://localhost --title=AFP \
 ln -s "$PLUGIN_DIR" "$WPDIR/wp-content/plugins/auto-focal-point"
 wp plugin activate auto-focal-point --path="$WPDIR" >/dev/null
 wp plugin install elementor --activate --path="$WPDIR" >/dev/null 2>&1 || echo "⚠️  Elementor could not be installed; its checks are skipped."
+if wp plugin install wp-retina-2x --activate --path="$WPDIR" >/dev/null 2>&1; then
+  wp option update wr2x_options '{"auto_generate":true,"module_retina_enabled":true,"retina_sizes":["thumbnail"]}' --format=json --path="$WPDIR" >/dev/null
+else
+  echo "⚠️  WP Retina 2x could not be installed; its checks are skipped."
+fi
 
 echo "🔎 Running checks ..."
 wp eval-file "$PLUGIN_DIR/bin/integration-check.php" --path="$WPDIR" --user=admin 2>&1 | grep -v -E '^(Deprecated|PHP Deprecated)'

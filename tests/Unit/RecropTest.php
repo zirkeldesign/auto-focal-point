@@ -14,7 +14,7 @@ beforeEach(function () {
     $this->dir = sys_get_temp_dir().'/afp-test-'.uniqid();
     mkdir($this->dir);
 
-    foreach (['photo.jpg', 'photo-300x200.jpg', 'photo-300x200.jpg.webp', 'photo-300x200.webp', 'photo-300x200.avif', 'photo-1024x683.jpg', 'photo.jpg.webp', 'other-300x200.jpg.webp'] as $file) {
+    foreach (['photo.jpg', 'photo-300x200.jpg', 'photo-300x200.jpg.webp', 'photo-300x200.webp', 'photo-300x200.avif', 'photo-1024x683.jpg', 'photo-1024x683@2x.jpg', 'photo-1024x683@2x.jpg.webp', 'photo-1024x683@2x.webp', 'photo.jpg.webp', 'photo@2x.jpg', 'other-300x200.jpg.webp'] as $file) {
         touch("{$this->dir}/{$file}");
     }
 
@@ -31,7 +31,7 @@ afterEach(function () {
     rmdir($this->dir);
 });
 
-it('deletes stale optimiser siblings of sub-sizes only', function () {
+it('deletes stale optimiser and retina siblings of sub-sizes only', function () {
     Recrop::run(7);
 
     expect(glob("{$this->dir}/*"))->toEqualCanonicalizing([
@@ -39,6 +39,7 @@ it('deletes stale optimiser siblings of sub-sizes only', function () {
         "{$this->dir}/photo-300x200.jpg",
         "{$this->dir}/photo-1024x683.jpg",
         "{$this->dir}/photo.jpg.webp",
+        "{$this->dir}/photo@2x.jpg",
         "{$this->dir}/other-300x200.jpg.webp",
     ]);
 });
