@@ -14,6 +14,7 @@ if (! defined('ABSPATH')) {
 }
 
 require_once dirname(__DIR__).'/vendor/autoload.php';
+require_once dirname(__DIR__).'/functions.php';
 
 function afp_reset_meta(): void
 {
