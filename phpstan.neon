@@ -8,6 +8,7 @@ parameters:
     bootstrapFiles:
         - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
         - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+        - tests/stubs/elementor.php
     ignoreErrors:
         # Defined in auto-focal-point.php, outside src/
         - '#^Constant AUTO_FOCAL_POINT_(URL|VERSION|FILE|DIR) not found\.$#'

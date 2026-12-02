@@ -10,6 +10,8 @@ use ZirkelDesign\AutoFocalPoint\Crop\CacheBust;
 use ZirkelDesign\AutoFocalPoint\Crop\CropHooks;
 use ZirkelDesign\AutoFocalPoint\Crop\Recrop;
 use ZirkelDesign\AutoFocalPoint\Crop\RestRecrop;
+use ZirkelDesign\AutoFocalPoint\Editor\CoreBlocks;
+use ZirkelDesign\AutoFocalPoint\Editor\Elementor;
 use ZirkelDesign\AutoFocalPoint\Frontend\ObjectPosition;
 
 final class Plugin
@@ -24,6 +26,8 @@ final class Plugin
         Recrop::register();
         RestRecrop::register();
         ObjectPosition::register();
+        CoreBlocks::register();
+        Elementor::register();
 
         if (defined('WP_CLI') && WP_CLI) {
             \WP_CLI::add_command('auto-focal-point import-theia', ImportTheiaCommand::class);
