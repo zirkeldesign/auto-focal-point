@@ -1,0 +1,72 @@
+=== Auto Focal Point ===
+Contributors: zirkeldesign, d.sturm
+Tags: focal point, thumbnails, crop, images, object-fit
+Requires at least: 6.6
+Tested up to: 7.1
+Requires PHP: 8.3
+Stable tag: 0.1.0
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Set a focal point per image so every crop keeps the subject in frame, in generated thumbnails and in CSS object-fit images alike.
+
+== Description ==
+
+WordPress crops thumbnails from the centre of an image, and themes cut images to fit with CSS from the centre too. Faces at the edge of a photo end up cut off. **Auto Focal Point** stores one focal point per image and uses it everywhere the image is cropped.
+
+= Built differently =
+
+* **Set it in the media library.** Click the part of the image that must stay in frame, or type the position in percent. The cropped sizes of that image are generated again straight away.
+
+* **No JavaScript on your site.** Images with a focal point get an inline `object-position`, so `object-fit: cover` keeps the subject in frame at any box size. Nothing is measured or recalculated in the browser.
+* **Thumbnails crop around the subject.** Hard-cropped image sizes are cut around the focal point when they are generated. WordPress still decides whether and how large to crop; only the position moves.
+* **Keeps your image editor.** The plugin does not replace WordPress's image editor, so Imagick, and plugins that build on it, keep working.
+* **Theme choices win.** An image size registered with an explicit crop position, such as top left, keeps it. An `object-position` that is already set, for example by the Cover block, is left alone.
+
+= Coming next =
+
+* Focal points suggested automatically on upload, detected in your browser. No image leaves your site.
+
+= More from zirkel.design =
+
+* [Privacy CAPTCHA for Cap](https://wordpress.org/plugins/privacy-captcha-for-cap/)
+* [Regex Validation for Gravity Forms](https://wordpress.org/plugins/regex-validation-for-gravity-forms/)
+* [Zirkel Virtual IBAN for WooCommerce](https://wordpress.org/plugins/zirkel-iban-for-woocommerce/)
+* [Course Embed for Viona](https://wordpress.org/plugins/course-embed-for-viona/)
+
+== Installation ==
+
+1. Install and activate the plugin.
+2. Moving from Theia Smart Thumbnails? Run `wp auto-focal-point import-theia`, then `wp media regenerate` to crop your thumbnails again.
+
+== Frequently Asked Questions ==
+
+= Does it change my existing thumbnails? =
+
+Only when they are generated again. Run `wp media regenerate` or a thumbnail regeneration plugin after setting or importing focal points.
+
+= Can I move from Theia Smart Thumbnails? =
+
+Yes. `wp auto-focal-point import-theia` copies the focal points Theia stored. Theia's own data is left in place, so you can switch back. Use `--dry-run` to see how many points would be imported, and `--overwrite` to replace points that are already set.
+
+= Where do I report a security issue? =
+
+Please report security issues privately at https://github.com/zirkeldesign/auto-focal-point/security/advisories/new, not in the public forum.
+
+= Where do I report bugs or suggest features? =
+
+Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post in the support forum on WordPress.org.
+
+== Screenshots ==
+
+1. The focal point field in the media library: click the part of the image that must stay in frame.
+2. One photo, two crops: without a focal point WordPress crops from the centre, with one the subject stays in frame, in generated image sizes and in CSS object-fit alike.
+
+== Changelog ==
+
+= 0.1.0 =
+* Added: Focal point picker in the media library; changing the point crops the image again.
+* Added: Focal point per image, used for cropped thumbnails and as CSS object-position.
+* Added: Import from Theia Smart Thumbnails with WP-CLI.
+* Added: Browsers, page caches and CDNs fetch an image again after it was recropped.
+* Added: German translations (formal and informal).

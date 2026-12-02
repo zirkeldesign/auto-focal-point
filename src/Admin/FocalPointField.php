@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ZirkelDesign\AutoFocalPoint\Admin;
+
+use WP_Post;
+use ZirkelDesign\AutoFocalPoint\Crop\Recrop;
+use ZirkelDesign\AutoFocalPoint\FocalPoint;
+use ZirkelDesign\AutoFocalPoint\FocalPointStore;
+
+/**
+ * Focal point field in the media modal and on the attachment edit screen.
+ *
+ * Two percentage inputs carry the value, so the field works without JavaScript
+ * and from the keyboard; picker.js only adds click-to-set on the preview. Saving
+ * goes through core's attachment save path, which checks the nonce.
+ */
+final class FocalPointField
+{
+    public static function register(): void
+    {
+        add_filter('attachment_fields_to_edit', [self::class, 'edit'], 10, 2);
+        add_filter('attachment_fields_to_save', [self::class, 'save'], 10, 2);
+        add_action('wp_enqueue_media', [self::class, 'enqueue']);
+        add_action('admin_enqueue_scripts', [self::class, 'enqueueOnEditScreen']);
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $fields
+     * @return array<string, array<string, mixed>>
+     */
+    public static function edit(array $fields, WP_Post $post): array
+    {
+        if (! wp_attachment_is_image($post)) {
+            return $fields;
+        }
+
+        $point = FocalPointStore::get($post->ID);
+        $shown = $point ?? FocalPoint::center();
+        $preview = wp_get_attachment_image_url($post->ID, 'medium');
+        $name = "attachments[{$post->ID}]";
+
+        $inputs = '';
+
+        foreach (['x' => __('Horizontal (%)', 'auto-focal-point'), 'y' => __('Vertical (%)', 'auto-focal-point')] as $axis => $label) {
+            $inputs .= sprintf(
+                '<label>%s <input type="number" class="small-text afp-picker__%s" name="%s[afp_%s]" value="%s" min="0" max="100" step="0.1" placeholder="50"></label> ',
+                esc_html($label),
+                esc_attr($axis),
+                esc_attr($name),
+                esc_attr($axis),
+                $point === null ? '' : esc_attr((string) round($shown->{$axis} * 100, 1)),
+            );
+        }
+
+        $image = $preview === false ? '' : sprintf(
+            '<span class="afp-picker__frame"><img src="%s" alt=""><span class="afp-picker__marker" style="left: %s%%; top: %s%%"></span></span>',
+            esc_url($preview),
+            esc_attr((string) round($shown->x * 100, 2)),
+            esc_attr((string) round($shown->y * 100, 2)),
+        );
+
+        $fields['afp_focal_point'] = [
+            'label' => esc_html__('Focal point', 'auto-focal-point'),
+            'input' => 'html',
+            'html' => sprintf('<div class="afp-picker">%s<span class="afp-picker__inputs">%s</span></div>', $image, $inputs),
+            'helps' => esc_html__('Click the part of the image that must stay in frame. Leave both values empty to crop from the centre.', 'auto-focal-point'),
+        ];
+
+        return $fields;
+    }
+
+    /**
+     * @param  array<string, mixed>  $post
+     * @param  array<string, mixed>  $attachment
+     * @return array<string, mixed>
+     */
+    public static function save(array $post, array $attachment): array
+    {
+        $id = (int) ($post['ID'] ?? 0);
+
+        if (! $id || ! current_user_can('edit_post', $id)) {
+            return $post;
+        }
+
+        if (! array_key_exists('afp_x', $attachment) || ! array_key_exists('afp_y', $attachment)) {
+            return $post;
+        }
+
+        $before = FocalPointStore::get($id);
+        $after = self::parse($attachment['afp_x'], $attachment['afp_y']);
+
+        if ($after === false) {
+            return $post;
+        }
+
+        if ($after === null) {
+            FocalPointStore::delete($id);
+        } else {
+            FocalPointStore::set($id, $after);
+        }
+
+        Recrop::ifMoved($id, $before);
+
+        return $post;
+    }
+
+    /**
+     * Percent inputs to a point. Null clears the point, false leaves it untouched.
+     */
+    public static function parse(mixed $x, mixed $y): FocalPoint|false|null
+    {
+        $x = is_scalar($x) ? trim((string) $x) : '';
+        $y = is_scalar($y) ? trim((string) $y) : '';
+
+        if ($x === '' && $y === '') {
+            return null;
+        }
+
+        if (! is_numeric($x) || ! is_numeric($y)) {
+            return false;
+        }
+
+        return new FocalPoint((float) $x / 100, (float) $y / 100, FocalPoint::SOURCE_MANUAL);
+    }
+
+    public static function enqueue(): void
+    {
+        wp_enqueue_style('auto-focal-point-picker', \AUTO_FOCAL_POINT_URL.'assets/css/picker.css', [], \AUTO_FOCAL_POINT_VERSION);
+        wp_enqueue_script('auto-focal-point-picker', \AUTO_FOCAL_POINT_URL.'assets/js/picker.js', [], \AUTO_FOCAL_POINT_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
+    }
+
+    public static function enqueueOnEditScreen(string $hook): void
+    {
+        if ($hook !== 'post.php' || get_post_type() !== 'attachment') {
+            return;
+        }
+
+        self::enqueue();
+    }
+}
