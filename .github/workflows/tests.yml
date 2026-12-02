@@ -1,0 +1,113 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Pint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer format:test
+
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer phpstan
+
+  tests:
+    name: Pest (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # 8.3 is the declared floor, so test it as well as the current release.
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer test
+
+  integration:
+    name: Integration (WordPress + Elementor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, gd
+          coverage: none
+          tools: composer, wp-cli
+        env:
+          # setup-php resolves wp-cli over the GitHub API; the anonymous rate limit makes that fail.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Ensure wp-cli is present
+        # setup-php only warns when the wp-cli install fails.
+        run: |
+          if command -v wp >/dev/null 2>&1; then exit 0; fi
+          curl -fsSL -o /tmp/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          chmod +x /tmp/wp-cli.phar
+          sudo mv /tmp/wp-cli.phar /usr/local/bin/wp
+      - run: composer install --no-interaction --prefer-dist --no-dev
+      - run: composer integration
+
+  plugin-check:
+    name: Plugin Check (WordPress.org)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite
+          coverage: none
+          tools: composer, wp-cli
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Ensure wp-cli is present
+        run: |
+          if command -v wp >/dev/null 2>&1; then exit 0; fi
+          curl -fsSL -o /tmp/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          chmod +x /tmp/wp-cli.phar
+          sudo mv /tmp/wp-cli.phar /usr/local/bin/wp
+      - name: Install wp-cli dist-archive
+        # Same traps as in zirkel-iban-for-woocommerce: setup-php's Composer token is rejected,
+        # SSH clones have no key, newer tags need a wp-cli setup-php does not ship, and the
+        # clone has a 10 s timeout.
+        env:
+          COMPOSER_AUTH: '{}'
+        run: |
+          composer global config --no-plugins --unset github-oauth.github.com 2>/dev/null || true
+          composer global config --no-plugins github-protocols https 2>/dev/null || true
+          for attempt in 1 2 3; do
+            if wp package install wp-cli/dist-archive-command:v3.1.0 --allow-root; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          exit 1
+      - run: composer install --no-interaction --prefer-dist
+      # The checker WordPress.org's review bot runs, against the built zip.
+      - run: composer pcp
