@@ -250,6 +250,16 @@ if (class_exists('\Elementor\Plugin')) {
 $stored = FocalPointStore::get($id);
 $check('auto_focal_point_get_position() returns the stored point', $stored !== null && auto_focal_point_get_position($id) === [$stored->x, $stored->y]);
 
+echo 'Regeneration by others'.PHP_EOL;
+$plainId = $upload('plain.jpg');
+$pointedId = $upload('pointed.jpg');
+FocalPointStore::set($pointedId, new FocalPoint(0.1, 0.5));
+$check('a new upload gets no revision', CacheBust::revision($plainId) === 0 && CacheBust::revision($pointedId) === 0);
+wp_generate_attachment_metadata($pointedId, wp_get_original_image_path($pointedId));
+$check('regenerating an image with a point bumps the revision once', CacheBust::revision($pointedId) === 1);
+wp_generate_attachment_metadata($plainId, wp_get_original_image_path($plainId));
+$check('regenerating an image without a point does not', CacheBust::revision($plainId) === 0);
+
 echo 'Plugin errors'.PHP_EOL;
 restore_error_handler();
 $check('no notice, warning or deprecation from the plugin', $pluginErrors === []);

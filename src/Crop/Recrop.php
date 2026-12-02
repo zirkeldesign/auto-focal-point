@@ -25,11 +25,31 @@ final class Recrop
 
     private const RETRY_DELAY = 30;
 
+    private static bool $running = false;
+
     public static function register(): void
     {
         add_action(self::RETRY_HOOK, static function (mixed $attachmentId): void {
             self::run($attachmentId);
         });
+        add_filter('wp_generate_attachment_metadata', [self::class, 'regenerated'], 10, 2);
+    }
+
+    /**
+     * Sizes rebuilt by someone else (`wp media regenerate`, a thumbnail plugin) keep
+     * their filenames too, so a cropped image gets a new revision for cache-busting.
+     *
+     * @return mixed the metadata, unchanged
+     */
+    public static function regenerated(mixed $metadata, mixed $attachmentId = 0): mixed
+    {
+        $attachmentId = (int) $attachmentId;
+
+        if (! self::$running && $attachmentId > 0 && FocalPointStore::get($attachmentId) !== null) {
+            CacheBust::bump($attachmentId);
+        }
+
+        return $metadata;
     }
 
     /**
@@ -69,7 +89,9 @@ final class Recrop
             $previous = wp_get_attachment_metadata($attachmentId);
             CacheBust::deleteSiblings(dirname($file), is_array($previous) ? $previous : []);
 
+            self::$running = true;
             $metadata = wp_generate_attachment_metadata($attachmentId, $file);
+            self::$running = false;
 
             if ($metadata === []) {
                 return false;
@@ -81,6 +103,7 @@ final class Recrop
 
             return true;
         } finally {
+            self::$running = false;
             delete_post_meta($attachmentId, self::LOCK_KEY);
         }
     }
