@@ -4,7 +4,7 @@ Tags: focal point, thumbnails, crop, images, object-fit
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,7 +76,7 @@ Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post
 
 == Changelog ==
 
-= Unreleased =
+= 0.3.0 =
 * Added: Import focal points from Media Focus Point and WP SmartCrop.
 * Changed: One command, `wp auto-focal-point import`, finds and imports focal points from all supported plugins. It replaces `wp auto-focal-point import-theia`.
 
