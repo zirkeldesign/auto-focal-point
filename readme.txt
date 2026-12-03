@@ -4,7 +4,7 @@ Tags: focal point, thumbnails, crop, images, object-fit
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,7 +76,7 @@ Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post
 
 == Changelog ==
 
-= Unreleased =
+= 0.3.1 =
 * Improved: The block editor shows the image's focal point on Cover, Media & Text and Image blocks that have none of their own, as the published page does.
 
 = 0.3.0 =
