@@ -8,7 +8,10 @@
 use Elementor\Core\Files\CSS\Post;
 use Elementor\Plugin;
 use ZirkelDesign\AutoFocalPoint\Admin\FocalPointField;
-use ZirkelDesign\AutoFocalPoint\Cli\ImportTheiaCommand;
+use ZirkelDesign\AutoFocalPoint\Cli\Import\MediaFocusPoint;
+use ZirkelDesign\AutoFocalPoint\Cli\Import\SmartCrop;
+use ZirkelDesign\AutoFocalPoint\Cli\Import\Theia;
+use ZirkelDesign\AutoFocalPoint\Cli\ImportCommand;
 use ZirkelDesign\AutoFocalPoint\Crop\CacheBust;
 use ZirkelDesign\AutoFocalPoint\Editor\Elementor;
 use ZirkelDesign\AutoFocalPoint\FocalPoint;
@@ -152,20 +155,38 @@ wp_set_current_user($admin);
 
 echo 'Theia import'.PHP_EOL;
 $theia = $upload('theia.jpg');
-update_post_meta($theia, ImportTheiaCommand::THEIA_META_KEY, [0.95, 0.5]);
+update_post_meta($theia, Theia::META_KEY, [0.95, 0.5]);
 ob_start();
-(new ImportTheiaCommand)([], []);
+(new ImportCommand)([], ['from' => 'theia']);
 ob_end_clean();
 $imported = FocalPointStore::get($theia);
 $check('Theia position is imported as source "imported"', $imported !== null && $imported->x === 0.95 && $imported->source === FocalPoint::SOURCE_IMPORTED);
 $check('import does not recrop (revision stays 0)', CacheBust::revision($theia) === 0);
 
 $evil = $upload('evil.jpg');
-$GLOBALS['wpdb']->insert($GLOBALS['wpdb']->postmeta, ['post_id' => $evil, 'meta_key' => ImportTheiaCommand::THEIA_META_KEY, 'meta_value' => 'O:8:"stdClass":1:{s:1:"x";d:0.5;}']);
+$GLOBALS['wpdb']->insert($GLOBALS['wpdb']->postmeta, ['post_id' => $evil, 'meta_key' => Theia::META_KEY, 'meta_value' => 'O:8:"stdClass":1:{s:1:"x";d:0.5;}']);
 ob_start();
-(new ImportTheiaCommand)([], []);
+(new ImportCommand)([], ['from' => 'theia']);
 ob_end_clean();
 $check('a serialized object in Theia\'s field is refused, not instantiated', FocalPointStore::get($evil) === null);
+
+echo 'Media Focus Point and WP SmartCrop import'.PHP_EOL;
+$mfp = $upload('mfp.jpg');
+update_post_meta($mfp, MediaFocusPoint::META_KEY, '30% 70%');
+$smartOn = $upload('smartcrop-on.jpg');
+update_post_meta($smartOn, SmartCrop::META_KEY, ['left' => '25.00', 'top' => '40.00']);
+update_post_meta($smartOn, SmartCrop::ENABLED_META_KEY, 1);
+$smartOff = $upload('smartcrop-off.jpg');
+update_post_meta($smartOff, SmartCrop::META_KEY, ['left' => '25.00', 'top' => '40.00']);
+update_post_meta($smartOff, SmartCrop::ENABLED_META_KEY, 0);
+ob_start();
+(new ImportCommand)([], []);
+ob_end_clean();
+$point = FocalPointStore::get($mfp);
+$check('Media Focus Point "30% 70%" becomes 0.3 / 0.7', $point !== null && abs($point->x - 0.3) < 1e-9 && abs($point->y - 0.7) < 1e-9);
+$point = FocalPointStore::get($smartOn);
+$check('WP SmartCrop point is imported where SmartCrop is on', $point !== null && abs($point->x - 0.25) < 1e-9 && abs($point->y - 0.4) < 1e-9);
+$check('and skipped where it is off', FocalPointStore::get($smartOff) === null);
 
 echo 'Robustness'.PHP_EOL;
 $fatal = null;
