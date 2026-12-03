@@ -28,7 +28,8 @@ final class CropHooks
     public static function register(): void
     {
         add_filter('intermediate_image_sizes_advanced', [self::class, 'remember'], 10, 3);
-        add_filter('wp_generate_attachment_metadata', [self::class, 'forget'], 10, 1);
+        // Last, so plugins that resize inside this filter (WP Retina 2x) still crop on the point.
+        add_filter('wp_generate_attachment_metadata', [self::class, 'forget'], PHP_INT_MAX, 1);
         // After Theia Smart Thumbnails (100), so a migrated site crops with our points.
         add_filter('image_resize_dimensions', [self::class, 'dimensions'], 110, 6);
     }

@@ -12,8 +12,9 @@ use WP_HTML_Tag_Processor;
  * A recrop writes the sub-sizes under the same filenames, so every URL that
  * points at them is versioned with a counter that goes up on each recrop.
  * WebP and AVIF siblings written by optimisers next to the old crops are
- * deleted first: EWWW and friends skip a sibling that already exists, so a
- * stale one would keep serving the old crop.
+ * deleted first, and so are WP Retina 2x's @2x copies: EWWW, Retina 2x and
+ * friends skip a file that already exists, so a stale one would keep serving
+ * the old crop.
  */
 final class CacheBust
 {
@@ -22,6 +23,9 @@ final class CacheBust
     public const QUERY_ARG = 'afp';
 
     private const SIBLING_EXTENSIONS = ['webp', 'avif'];
+
+    /** WP Retina 2x writes "photo-300x200@2x.jpg" and skips one that exists. */
+    private const RETINA_SUFFIX = '@2x';
 
     public static function register(): void
     {
@@ -41,7 +45,7 @@ final class CacheBust
     }
 
     /**
-     * Deletes the optimiser siblings of every sub-size listed in the metadata.
+     * Deletes the optimiser and retina siblings of every sub-size listed in the metadata.
      *
      * @param  array<string, mixed>  $metadata
      * @return array<int, string> the deleted paths
@@ -60,13 +64,18 @@ final class CacheBust
 
             $path = trailingslashit($directory).$file;
             $uploads = wp_get_upload_dir()['basedir'];
-            $stem = preg_replace('/\.[^.\/]+$/', '', $path);
+            $stem = (string) preg_replace('/\.[^.\/]+$/', '', $path);
+            $retina = $stem.self::RETINA_SUFFIX.substr($path, strlen($stem));
+            $retinaStem = $stem.self::RETINA_SUFFIX;
+            $siblings = [$retina];
 
             foreach (self::SIBLING_EXTENSIONS as $extension) {
-                foreach (["{$path}.{$extension}", "{$stem}.{$extension}"] as $sibling) {
-                    if ($sibling !== $path && is_file($sibling) && wp_delete_file_from_directory($sibling, $uploads)) {
-                        $deleted[] = $sibling;
-                    }
+                array_push($siblings, "{$path}.{$extension}", "{$stem}.{$extension}", "{$retina}.{$extension}", "{$retinaStem}.{$extension}");
+            }
+
+            foreach ($siblings as $sibling) {
+                if ($sibling !== $path && is_file($sibling) && wp_delete_file_from_directory($sibling, $uploads)) {
+                    $deleted[] = $sibling;
                 }
             }
         }

@@ -92,6 +92,30 @@ $check('revision is 1 after the first recrop', CacheBust::revision($id) === 1);
 FocalPointField::save(['ID' => $id], ['afp_x' => '5', 'afp_y' => '50']);
 $check('saving the same point again does not recrop', CacheBust::revision($id) === 1);
 
+if (class_exists('Meow_WR2X_Core')) {
+    echo 'WP Retina 2x'.PHP_EOL;
+    $retinaId = $upload('retina.jpg');
+    $retinaSide = static function () use ($thumbnailPath, $retinaId): string {
+        $path = (string) preg_replace('/(\.[^.]+)$/', '@2x$1', $thumbnailPath($retinaId));
+        $image = is_file($path) ? @imagecreatefromjpeg($path) : false;
+
+        if ($image === false) {
+            return 'missing';
+        }
+
+        $rgb = imagecolorat($image, 150, 150);
+
+        return (($rgb >> 16) & 0xFF) > ($rgb & 0xFF) ? 'red' : 'blue';
+    };
+    $check('upload writes a @2x thumbnail', $retinaSide() !== 'missing');
+    FocalPointField::save(['ID' => $retinaId], ['afp_x' => '5', 'afp_y' => '50']);
+    $check('point at the left edge: @2x thumbnail shows red', $retinaSide() === 'red');
+    FocalPointField::save(['ID' => $retinaId], ['afp_x' => '95', 'afp_y' => '50']);
+    $check('point moved to the right edge: @2x thumbnail is recropped to blue', $retinaSide() === 'blue');
+    FocalPointField::save(['ID' => $retinaId], ['afp_x' => '5', 'afp_y' => '50']);
+    $check('point moved back: @2x thumbnail is recropped to red again', $retinaSide() === 'red');
+}
+
 echo 'Cache-busting in the output'.PHP_EOL;
 $html = wp_get_attachment_image($id, 'medium');
 $check('wp_get_attachment_image: src and srcset carry ?afp=1', (bool) preg_match('/src="[^"]+\?afp=1"/', $html) && ! preg_match('/srcset="[^"]*\.jpg(?!\?afp=1) /', $html));
