@@ -131,3 +131,19 @@ it('never deletes siblings outside the uploads directory', function () {
     expect(CacheBust::deleteSiblings($this->dir, $GLOBALS['__afp_attachment_meta'][7]))->toBe([])
         ->and(file_exists("{$this->dir}/photo-300x200.jpg.webp"))->toBeTrue();
 });
+
+it('bumps the revision when someone else regenerates a cropped image', function () {
+    FocalPointStore::set(7, new FocalPoint(0.2, 0.8));
+
+    expect(Recrop::regenerated(['file' => 'photo.jpg'], 7))->toBe(['file' => 'photo.jpg'])
+        ->and(CacheBust::revision(7))->toBe(1);
+});
+
+it('leaves the revision alone when a regenerated image has no point', function (mixed $id) {
+    Recrop::regenerated(['file' => 'photo.jpg'], $id);
+
+    expect(CacheBust::revision(7))->toBe(0);
+})->with([
+    'no point' => 7,
+    'no id' => null,
+]);

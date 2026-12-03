@@ -80,5 +80,6 @@ Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post
 * Added: `auto_focal_point_get_position()` for themes and other plugins.
 * Added: Browsers, page caches and CDNs fetch an image again after it was recropped.
 * Added: WP Retina 2x's high-resolution copies are recropped too.
+* Added: The same happens after `wp media regenerate` or a thumbnail plugin rebuilt an image with a focal point.
 * Added: German translations (formal and informal).
 * Added: Focal points for backgrounds in the block editor and Elementor, and for Media & Text images; positions chosen on the block or widget are kept.
