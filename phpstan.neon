@@ -5,6 +5,7 @@ parameters:
     level: 6
     paths:
         - src
+        - functions.php
     bootstrapFiles:
         - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
         - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php

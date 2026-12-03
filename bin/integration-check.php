@@ -223,6 +223,9 @@ if (class_exists('\Elementor\Plugin')) {
     echo 'Elementor not installed, skipped'.PHP_EOL;
 }
 
+$stored = FocalPointStore::get($id);
+$check('auto_focal_point_get_position() returns the stored point', $stored !== null && auto_focal_point_get_position($id) === [$stored->x, $stored->y]);
+
 echo 'Plugin errors'.PHP_EOL;
 restore_error_handler();
 $check('no notice, warning or deprecation from the plugin', $pluginErrors === []);

@@ -29,6 +29,7 @@ define('AUTO_FOCAL_POINT_DIR', plugin_dir_path(__FILE__));
 define('AUTO_FOCAL_POINT_URL', plugin_dir_url(__FILE__));
 
 require_once AUTO_FOCAL_POINT_DIR.'autoload.php';
+require_once AUTO_FOCAL_POINT_DIR.'functions.php';
 
 /*
  * load_plugin_textdomain() is intentionally not called: WordPress 4.6+ loads

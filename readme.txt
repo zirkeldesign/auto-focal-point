@@ -54,6 +54,10 @@ Everything that outputs images through WordPress's own image functions: the bloc
 
 Yes. `wp auto-focal-point import-theia` copies the focal points Theia stored. Theia's own data is left in place, so you can switch back. Use `--dry-run` to see how many points would be imported, and `--overwrite` to replace points that are already set.
 
+= Can my theme read the focal point? =
+
+Yes. `auto_focal_point_get_position( $attachment_id )` returns `[ x, y ]` as fractions from the top left (`[ 0.5, 0.5 ]` is the centre), or `null` when no point is set.
+
 = Where do I report a security issue? =
 
 Please report security issues privately at https://github.com/zirkeldesign/auto-focal-point/security/advisories/new, not in the public forum.
@@ -73,6 +77,7 @@ Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post
 * Added: Focal point picker in the media library; changing the point crops the image again.
 * Added: Focal point per image, used for cropped thumbnails and as CSS object-position.
 * Added: Import from Theia Smart Thumbnails with WP-CLI.
+* Added: `auto_focal_point_get_position()` for themes and other plugins.
 * Added: Browsers, page caches and CDNs fetch an image again after it was recropped.
 * Added: German translations (formal and informal).
 * Added: Focal points for backgrounds in the block editor and Elementor, and for Media & Text images; positions chosen on the block or widget are kept.
