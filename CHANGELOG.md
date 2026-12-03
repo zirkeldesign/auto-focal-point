@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- `wp auto-focal-point import-media-focus-point` reads `bg_pos_desktop` ("60% 20%"), `wp auto-focal-point import-smartcrop` reads `_wpsmartcrop_image_focus` (`left`/`top` in percent) for images with `_wpsmartcrop_enabled` = 1. The shared loop moved to `Cli/ImportCommand`; each command keeps its own help text.
+- `wp auto-focal-point import [--from=<plugins>] [--overwrite] [--dry-run]` replaces `import-theia`. Without `--from` it imports from every plugin whose meta key holds rows on attachments, active or not; `--from` takes `theia`, `media-focus-point`, `smartcrop`, comma-separated, in that order. With several sources the first one fills an image, or the last with `--overwrite`. Sources live in `Cli/Import/` behind a `Source` interface.
+- Media Focus Point: `bg_pos_desktop`, a CSS position ("60% 20%"). WP SmartCrop: `_wpsmartcrop_image_focus` (`left`/`top` in percent), only where `_wpsmartcrop_enabled` = 1.
 
 ## 0.2.0
 

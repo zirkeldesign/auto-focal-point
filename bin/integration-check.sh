@@ -42,3 +42,11 @@ fi
 
 echo "🔎 Running checks ..."
 wp eval-file "$PLUGIN_DIR/bin/integration-check.php" --path="$WPDIR" --user=admin 2>&1 | grep -v -E '^(Deprecated|PHP Deprecated)'
+
+echo "🔎 Checking the import command on the command line ..."
+if out=$(wp auto-focal-point import --from=nope --path="$WPDIR" 2>&1); then
+  echo "❌ import --from=nope should fail"; exit 1
+fi
+echo "$out" | grep -q 'Unknown plugin "nope"' || { echo "❌ import --from=nope: unexpected output: $out"; exit 1; }
+wp auto-focal-point import --dry-run --path="$WPDIR" 2>&1 | grep -q 'Would import' || { echo "❌ import --dry-run found nothing to report"; exit 1; }
+echo "✅ import command checks passed"

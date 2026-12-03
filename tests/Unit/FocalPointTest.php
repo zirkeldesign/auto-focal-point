@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use ZirkelDesign\AutoFocalPoint\Cli\ImportMediaFocusPointCommand;
-use ZirkelDesign\AutoFocalPoint\Cli\ImportSmartCropCommand;
-use ZirkelDesign\AutoFocalPoint\Cli\ImportTheiaCommand;
+use ZirkelDesign\AutoFocalPoint\Cli\Import\MediaFocusPoint;
+use ZirkelDesign\AutoFocalPoint\Cli\Import\SmartCrop;
+use ZirkelDesign\AutoFocalPoint\Cli\Import\Theia;
 use ZirkelDesign\AutoFocalPoint\FocalPoint;
 
 it('clamps coordinates into the image', function () {
@@ -55,7 +55,7 @@ it('knows the centre', function () {
 });
 
 it('reads Theia Smart Thumbnails points, x first', function () {
-    $point = ImportTheiaCommand::fromTheia([0.2888225289337795, 0.4090121341592248]);
+    $point = Theia::parse([0.2888225289337795, 0.4090121341592248]);
 
     expect($point?->x)->toBe(0.2888225289337795)
         ->and($point?->y)->toBe(0.4090121341592248)
@@ -63,7 +63,7 @@ it('reads Theia Smart Thumbnails points, x first', function () {
 });
 
 it('skips unreadable Theia values', function (mixed $value) {
-    expect(ImportTheiaCommand::fromTheia($value))->toBeNull();
+    expect(Theia::parse($value))->toBeNull();
 })->with([
     'string' => ['a:2:{i:0;d:0.5;}'],
     'one value' => [[0.5]],
@@ -71,7 +71,7 @@ it('skips unreadable Theia values', function (mixed $value) {
 ]);
 
 it('reads Media Focus Point positions, x first', function () {
-    $point = ImportMediaFocusPointCommand::fromMediaFocusPoint('60.5% 20%');
+    $point = MediaFocusPoint::parse('60.5% 20%');
 
     expect($point?->x)->toBe(0.605)
         ->and($point?->y)->toBe(0.2)
@@ -79,7 +79,7 @@ it('reads Media Focus Point positions, x first', function () {
 });
 
 it('skips unusable Media Focus Point values', function (mixed $value) {
-    expect(ImportMediaFocusPointCommand::fromMediaFocusPoint($value))->toBeNull();
+    expect(MediaFocusPoint::parse($value))->toBeNull();
 })->with([
     'keywords' => ['left top'],
     'pixels' => ['10px 20px'],
@@ -88,7 +88,7 @@ it('skips unusable Media Focus Point values', function (mixed $value) {
 ]);
 
 it('reads WP SmartCrop points in percent when SmartCrop is on', function () {
-    $point = ImportSmartCropCommand::fromSmartCrop(['left' => '60.00', 'top' => '20.00'], '1');
+    $point = SmartCrop::parse(['left' => '60.00', 'top' => '20.00'], '1');
 
     expect($point?->x)->toBe(0.6)
         ->and($point?->y)->toBe(0.2)
@@ -96,7 +96,7 @@ it('reads WP SmartCrop points in percent when SmartCrop is on', function () {
 });
 
 it('skips WP SmartCrop points that are off or unusable', function (mixed $value, mixed $enabled) {
-    expect(ImportSmartCropCommand::fromSmartCrop($value, $enabled))->toBeNull();
+    expect(SmartCrop::parse($value, $enabled))->toBeNull();
 })->with([
     'switched off' => [['left' => 60, 'top' => 20], ''],
     'cleared' => [false, '1'],

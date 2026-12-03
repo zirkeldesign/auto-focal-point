@@ -35,7 +35,7 @@ WordPress crops thumbnails from the centre of an image, and themes cut images to
 == Installation ==
 
 1. Install and activate the plugin.
-2. Moving from another focal point plugin? Run its import command (see the FAQ), then `wp media regenerate` to crop your thumbnails again.
+2. Moving from another focal point plugin? Run `wp auto-focal-point import`, then `wp media regenerate` to crop your thumbnails again.
 
 == Frequently Asked Questions ==
 
@@ -49,11 +49,7 @@ Everything that outputs images through WordPress's own image functions: the bloc
 
 = Can I move from another focal point plugin? =
 
-Yes, from three of them, with WP-CLI:
-
-* Theia Smart Thumbnails: `wp auto-focal-point import-theia`
-* Media Focus Point: `wp auto-focal-point import-media-focus-point`
-* WP SmartCrop: `wp auto-focal-point import-smartcrop` (only images with SmartCrop switched on)
+Yes, from Theia Smart Thumbnails, Media Focus Point and WP SmartCrop. `wp auto-focal-point import` finds the points these plugins stored, even when the plugin is already deactivated, and copies them. To import from only some of them, name them: `--from=theia`, `--from=media-focus-point`, `--from=smartcrop`, or several separated by commas. From WP SmartCrop only images with SmartCrop switched on are imported.
 
 The other plugin's data is left in place, so you can switch back. Use `--dry-run` to see how many points would be imported, and `--overwrite` to replace points that are already set.
 
@@ -81,7 +77,8 @@ Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post
 == Changelog ==
 
 = Unreleased =
-* Added: Import focal points from Media Focus Point and WP SmartCrop with WP-CLI.
+* Added: Import focal points from Media Focus Point and WP SmartCrop.
+* Changed: One command, `wp auto-focal-point import`, finds and imports focal points from all supported plugins. It replaces `wp auto-focal-point import-theia`.
 
 = 0.2.0 =
 * Added: Drag the focal point on the preview; the marker shrinks while dragging so you can see the spot underneath.
