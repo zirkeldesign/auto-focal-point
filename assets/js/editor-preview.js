@@ -3,8 +3,8 @@
  *
  * On the front end the image's point fills in wherever a block has no focal
  * point of its own (Cover, Media & Text, Image). The editor knew nothing of it
- * and showed those blocks centred. This adds the same position to the preview
- * only: nothing is written into the block, so a later change in the media
+ * and showed those blocks centred, with their "Focal point" control at 50/50.
+ * This adds the same position to the preview and that control only: nothing is written into the block, so a later change in the media
  * library still reaches every block, and a point set on the block still wins.
  */
 (({ hooks, compose, data, element }) => {
@@ -48,16 +48,22 @@
 						return null;
 					}
 
-					return { selector: found.selector, css: `${Math.round(point.x * 1000) / 10}% ${Math.round(point.y * 1000) / 10}%` };
+					return { point: { x: point.x, y: point.y }, selector: found.selector, css: `${Math.round(point.x * 1000) / 10}% ${Math.round(point.y * 1000) / 10}%` };
 				},
 				[props.name, props.attributes],
 			);
 
-			const edit = element.createElement(BlockEdit, props);
-
 			if (!position) {
-				return edit;
+				return element.createElement(BlockEdit, props);
 			}
+
+			// Cover and Media & Text get the point as a prop only, so their preview and their
+			// "Focal point" control show it; the store and the saved block stay without one.
+			if (props.name !== 'core/image') {
+				return element.createElement(BlockEdit, { ...props, attributes: { ...props.attributes, focalPoint: position.point } });
+			}
+
+			const edit = element.createElement(BlockEdit, props);
 
 			// The block's own preview writes an inline 50% 50% for some layouts, hence !important.
 			const rule = `#block-${props.clientId} ${position.selector} { object-position: ${position.css} !important; background-position: ${position.css} !important; }`;
