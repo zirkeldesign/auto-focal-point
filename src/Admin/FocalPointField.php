@@ -55,7 +55,7 @@ final class FocalPointField
         }
 
         $image = $preview === false ? '' : sprintf(
-            '<span class="afp-picker__frame"><img src="%s" alt=""><span class="afp-picker__marker" style="left: %s%%; top: %s%%"></span></span>',
+            '<span class="afp-picker__frame"><img src="%s" alt="" draggable="false"><span class="afp-picker__marker" style="left: %s%%; top: %s%%"></span></span>',
             esc_url($preview),
             esc_attr((string) round($shown->x * 100, 2)),
             esc_attr((string) round($shown->y * 100, 2)),

@@ -4,7 +4,7 @@
  * Plugin Name:       Auto Focal Point
  * Plugin URI:        https://github.com/zirkeldesign/auto-focal-point
  * Description:       Set a focal point per image so every crop keeps the subject in frame, in generated thumbnails and in CSS object-fit images alike.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Author:            zirkel.design
  * Author URI:        https://zirkel.design
  * License:           GPL-2.0-or-later
@@ -23,7 +23,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-define('AUTO_FOCAL_POINT_VERSION', '0.1.0');
+define('AUTO_FOCAL_POINT_VERSION', '0.1.1');
 define('AUTO_FOCAL_POINT_FILE', __FILE__);
 define('AUTO_FOCAL_POINT_DIR', plugin_dir_path(__FILE__));
 define('AUTO_FOCAL_POINT_URL', plugin_dir_url(__FILE__));

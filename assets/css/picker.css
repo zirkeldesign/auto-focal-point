@@ -11,6 +11,8 @@
 	display: block;
 	max-width: 100%;
 	height: auto;
+	-webkit-user-drag: none;
+	user-select: none;
 }
 
 .afp-picker__marker {
