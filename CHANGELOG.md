@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.3
 
 - The media modal shows "Saving focal point …" from the first change and "Focal point saved." (or a failure) once its `save-attachment-compat` request returns; the strings ride on the picker as `data-*` attributes, since `window.afpPicker` exists on the edit screen only. Blocks in the editor that show that image get a semi-transparent overlay from the same moment until the refetched attachment carries the new point (`afp:saving` event from the picker, cleared after the refetch or after 15 s).
 - A point changed while the modal is still saving the previous one is no longer reset when the field re-renders: the picker keeps the newest point per attachment, puts it back into the re-rendered field and saves it. The editor refetches and lifts the overlay only on `afp:saved`, once the newest point is stored. The overlay greys and softens the block (`backdrop-filter`) under a light veil and shows a spinner on a dark disc, so it reads on light and dark images alike; with reduced motion the spinner stands still.

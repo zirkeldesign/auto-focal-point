@@ -4,7 +4,7 @@ Tags: focal point, thumbnails, crop, images, object-fit
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,6 +75,11 @@ Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post
 2. One photo, two crops: without a focal point WordPress crops from the centre, with one the subject stays in frame, in generated image sizes and in CSS object-fit alike.
 
 == Changelog ==
+
+= 0.3.3 =
+* Improved: A focal point saved in the media library shows in the open block editor at once, without reloading the page.
+* Improved: The media library shows while a focal point is being saved, and blocks in the editor that use the image are greyed out until they show the new point.
+* Fixed: A focal point set in the media library could jump back to the previous one before it was saved.
 
 = 0.3.2 =
 * Improved: The focal point control of Cover and Media & Text blocks shows the image's focal point instead of the centre.
