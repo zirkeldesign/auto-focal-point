@@ -1,0 +1,120 @@
+name: Deploy to WordPress.org
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write # attach the built zip to the release
+
+jobs:
+  deploy:
+    name: Deploy to WordPress.org
+    runs-on: ubuntu-latest
+
+    env:
+      SLUG: auto-focal-point
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer, wp-cli
+        env:
+          # Same as tests.yml: the anonymous GitHub API rate limit is what makes
+          # setup-php fail to resolve wp-cli on shared runners.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Ensure wp-cli is present
+        # setup-php only warns when the wp-cli install fails. See tests.yml.
+        run: |
+          if command -v wp >/dev/null 2>&1; then
+            echo "wp-cli present: $(wp --version --allow-root)"
+            exit 0
+          fi
+          echo "::warning::setup-php did not provide wp-cli; installing the phar directly."
+          curl -fsSL -o /tmp/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          chmod +x /tmp/wp-cli.phar
+          sudo mv /tmp/wp-cli.phar /usr/local/bin/wp
+          wp --version --allow-root
+
+      # Build with the same script as locally, so the shipped tree is the one
+      # Plugin Check ran against.
+      - name: Install wp-cli dist-archive
+        # Mirrors tests.yml, where each of these lines fixed a real CI failure:
+        # no Composer auth (setup-php's token is rejected), HTTPS instead of SSH
+        # clones, no version pin so Composer picks the tag that fits the
+        # installed wp-cli, and retries for the 10s clone timeout.
+        env:
+          COMPOSER_AUTH: '{}'
+        run: |
+          composer global config --no-plugins --unset github-oauth.github.com 2>/dev/null || true
+          composer global config --no-plugins github-protocols https 2>/dev/null || true
+          for attempt in 1 2 3; do
+            if wp package install wp-cli/dist-archive-command --allow-root; then
+              exit 0
+            fi
+            echo "::warning::dist-archive install failed (attempt ${attempt}/3); retrying in $((attempt * 10))s."
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not install wp-cli/dist-archive-command after 3 attempts."
+          exit 1
+
+      - name: Build the distribution
+        run: composer dist
+
+      - name: Unpack the built zip for SVN sync
+        id: build
+        run: |
+          set -euo pipefail
+          ZIP=$(ls dist/${SLUG}-*.zip)
+          mkdir -p build
+          unzip -q "$ZIP" -d build
+          test -d "build/${SLUG}" || { echo "::error::unexpected zip layout"; exit 1; }
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+          # Only the art WordPress.org serves, not banner.svg or the README.
+          bin/stage-wporg-assets.sh build/wporg-assets >/dev/null
+
+      - name: WordPress Plugin Deploy
+        id: deploy
+        # Large SVN commits regularly fail on the client ("Connection reset by
+        # peer", a missing transaction file) after the server has accepted
+        # them. The next step decides from what actually landed in SVN.
+        continue-on-error: true
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          # generate-zip is a composite action *input*; as an env var it is
+          # silently ignored and no zip is produced.
+          generate-zip: false
+        env:
+          SVN_USERNAME: ${{ secrets.WPORG_SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.WPORG_SVN_PASSWORD }}
+          SLUG: ${{ env.SLUG }}
+          BUILD_DIR: ./build/${{ env.SLUG }}
+          # The action would otherwise copy all of .wordpress-org, sources included.
+          ASSETS_DIR: build/wporg-assets
+
+      - name: Verify the release in SVN after a reported failure
+        if: steps.deploy.outcome == 'failure'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          command -v svn >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq subversion; }
+          VERSION="${TAG#v}"
+          if bin/verify-svn-release.sh "$SLUG" "$VERSION" "build/${SLUG}"; then
+            echo "::warning::The SVN commit reported an error, but tags/${VERSION} and trunk match the build. Treating the deploy as successful."
+          else
+            echo "::error::The release did not reach WordPress.org SVN intact."
+            exit 1
+          fi
+
+      # Without this the Releases page only offers GitHub's source archive,
+      # which is not an installable plugin.
+      - name: Attach the built zip to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ZIP: ${{ steps.build.outputs.zip }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "$ZIP" --clobber
