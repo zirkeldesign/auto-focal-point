@@ -31,6 +31,14 @@
 		return null;
 	};
 
+	// A spinner on a dark disc reads on light and dark images alike; the still one is for reduced motion.
+	const spinner = (spin) => `url("data:image/svg+xml,${encodeURIComponent(
+		"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><circle cx='24' cy='24' r='22' fill='rgba(0,0,0,0.45)'/><circle cx='24' cy='24' r='12' fill='none' stroke='rgba(255,255,255,0.3)' stroke-width='4'/>" +
+			`<path d='M24 12a12 12 0 0 1 12 12' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'>${spin ? "<animateTransform attributeName='transform' type='rotate' from='0 24 24' to='360 24 24' dur='0.8s' repeatCount='indefinite'/>" : ''}</path></svg>`,
+	)}")`;
+	const SPINNER = spinner(true);
+	const SPINNER_STILL = spinner(false);
+
 	// Attachments whose point is being saved in the media modal, until the editor has the new one.
 	const pending = new Set();
 	const latestStart = new Map();
@@ -89,7 +97,13 @@
 			const rules = [];
 
 			if (busy) {
-				rules.push(`#block-${props.clientId} { position: relative; } #block-${props.clientId}::after { content: ""; position: absolute; inset: 0; z-index: 20; background: rgb(255 255 255 / 0.35); cursor: progress; }`);
+				const overlay = `#block-${props.clientId}::after`;
+
+				rules.push(
+					`#block-${props.clientId} { position: relative; }`,
+					`${overlay} { content: ""; position: absolute; inset: 0; z-index: 20; cursor: progress; background: ${SPINNER} center / 48px no-repeat, rgb(255 255 255 / 0.2); backdrop-filter: grayscale(0.6) blur(1px); }`,
+					`@media (prefers-reduced-motion: reduce) { ${overlay} { background-image: ${SPINNER_STILL}; } }`,
+				);
 			}
 
 			// Cover and Media & Text get the point as a prop only, so their preview and their
