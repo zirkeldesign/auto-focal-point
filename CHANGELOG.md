@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1
 
 - The block editor previews the image's focal point on Cover, Media & Text (crop to fill) and Image blocks that have no focal point of their own (`assets/js/editor-preview.js`, an `editor.BlockEdit` filter that adds a scoped `<style>`). Nothing is written into the block. The point comes from the attachment's REST meta through `core-data`; a point changed in the media modal shows after the editor reloads.
 
