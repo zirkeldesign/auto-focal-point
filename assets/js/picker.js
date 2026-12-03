@@ -80,23 +80,102 @@
 	const timers = new WeakMap();
 	const settled = new WeakSet();
 
+	// The newest point per attachment, so a change made while the modal is still saving the
+	// previous one survives the field being re-rendered with the older values.
+	const latest = new Map();
+
+	// The modal can swap the field for a fresh one at any time, so work on whichever is in the page now.
+	const live = (picker) => (picker.isConnected ? picker : document.querySelector(`.afp-picker[data-attachment-id="${picker.dataset.attachmentId}"]`));
+
+	const apply = (picker, wanted) => {
+		const { x, y } = parts(picker);
+
+		x.value = wanted.x;
+		y.value = wanted.y;
+		setSource(picker, wanted.source || 'manual');
+		moveMarker(picker);
+	};
+
 	const commitLater = (picker) => {
+		const { x, y, source } = parts(picker);
+
+		latest.set(picker.dataset.attachmentId, { x: x.value, y: y.value, source: source?.value });
+		// The modal shows nothing while it waits, saves and recrops; the status line does.
+		setStatus(picker, picker.dataset.saving);
+		// The block editor dims the blocks that show this image until it has the new point.
+		document.dispatchEvent(new CustomEvent('afp:saving', { detail: { id: Number(picker.dataset.attachmentId) } }));
 		clearTimeout(timers.get(picker));
 		timers.set(
 			picker,
 			setTimeout(() => {
-				if (config && picker.closest('form#post')) {
-					saveViaRest(picker);
+				const current = live(picker);
+
+				if (!current) {
+					return;
+				}
+
+				if (config && current.closest('form#post')) {
+					saveViaRest(current);
 
 					return;
 				}
 
 				const event = new Event('change', { bubbles: true });
 				settled.add(event);
-				parts(picker).y.dispatchEvent(event);
+				parts(current).y.dispatchEvent(event);
 			}, SETTLE_MS),
 		);
 	};
+
+	// The modal re-renders the field once its save returns, so the result goes on the new one.
+	window.jQuery?.(document).ajaxComplete((event, xhr, settings) => {
+		const params = new URLSearchParams(typeof settings?.data === 'string' ? settings.data : '');
+
+		if (params.get('action') !== 'save-attachment-compat' || !params.has(`attachments[${params.get('id')}][afp_x]`)) {
+			return;
+		}
+
+		const id = String(Number(params.get('id')));
+		const wanted = latest.get(id);
+		const outdated = wanted && (wanted.x !== params.get(`attachments[${id}][afp_x]`) || wanted.y !== params.get(`attachments[${id}][afp_y]`));
+
+		document.querySelectorAll(`.afp-picker[data-attachment-id="${id}"]`).forEach((picker) => {
+			if (!outdated) {
+				setStatus(picker, xhr.responseJSON?.success ? picker.dataset.saved : picker.dataset.failed);
+
+				return;
+			}
+
+			apply(picker, wanted);
+			commitLater(picker);
+		});
+
+		if (!outdated) {
+			latest.delete(id);
+			// The newest point is stored: the block editor can fetch it and lift its overlay.
+			document.dispatchEvent(new CustomEvent('afp:saved', { detail: { id: Number(id) } }));
+		}
+	});
+
+	// Any other refresh of the attachment (the library loading more items, say) re-renders the
+	// field with the stored point; a newer one that is not saved yet goes back on.
+	new MutationObserver((mutations) => {
+		mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => {
+			if (node.nodeType !== 1) {
+				return;
+			}
+
+			[...(node.matches('.afp-picker') ? [node] : node.querySelectorAll('.afp-picker'))].forEach((picker) => {
+				const wanted = latest.get(picker.dataset.attachmentId);
+				const { x, y } = parts(picker);
+
+				if (wanted && (x.value !== wanted.x || y.value !== wanted.y)) {
+					apply(picker, wanted);
+					setStatus(picker, picker.dataset.saving);
+				}
+			});
+		}));
+	}).observe(document.body, { childList: true, subtree: true });
 
 	document.addEventListener(
 		'change',
@@ -113,8 +192,15 @@
 		true,
 	);
 
-	const setFromPointer = (picker, image, event) => {
-		const rect = image.getBoundingClientRect();
+	const setFromPointer = (picker, event) => {
+		const image = picker?.querySelector('.afp-picker__frame img');
+		const rect = image?.getBoundingClientRect();
+
+		// A field replaced mid-drag has no size; reading it would pin the point to a corner.
+		if (!rect?.width || !rect.height) {
+			return;
+		}
+
 		const { x, y } = parts(picker);
 
 		x.value = percent((event.clientX - rect.left) / rect.width);
@@ -122,7 +208,8 @@
 		moveMarker(picker);
 	};
 
-	// Press, move, release: the point follows the pointer and is saved on release.
+	// Press, move, release: the point follows the pointer and is saved on release. The move and
+	// release are heard on document, so a re-render during the drag does not leave it hanging.
 	document.addEventListener('pointerdown', (event) => {
 		const image = event.target.closest?.('.afp-picker__frame img');
 		const picker = image?.closest('.afp-picker');
@@ -136,25 +223,37 @@
 		picker.classList.add('is-dragging');
 		setStatus(picker, '');
 		setSource(picker, 'manual');
-		setFromPointer(picker, image, event);
+		setFromPointer(picker, event);
 
-		const move = (moveEvent) => setFromPointer(picker, image, moveEvent);
+		const move = (moveEvent) => moveEvent.pointerId === event.pointerId && setFromPointer(live(picker), moveEvent);
 		const end = (endEvent) => {
-			image.removeEventListener('pointermove', move);
-			image.removeEventListener('pointerup', end);
-			image.removeEventListener('pointercancel', end);
-			picker.classList.remove('is-dragging');
-
-			if (endEvent.type === 'pointerup') {
-				setFromPointer(picker, image, endEvent);
+			if (endEvent.pointerId !== event.pointerId) {
+				return;
 			}
 
-			commitLater(picker);
+			document.removeEventListener('pointermove', move);
+			document.removeEventListener('pointerup', end);
+			document.removeEventListener('pointercancel', end);
+
+			const current = live(picker);
+
+			if (!current) {
+				return;
+			}
+
+			current.classList.remove('is-dragging');
+
+			if (endEvent.type === 'pointerup') {
+				setFromPointer(current, endEvent);
+			}
+
+			setSource(current, 'manual');
+			commitLater(current);
 		};
 
-		image.addEventListener('pointermove', move);
-		image.addEventListener('pointerup', end);
-		image.addEventListener('pointercancel', end);
+		document.addEventListener('pointermove', move);
+		document.addEventListener('pointerup', end);
+		document.addEventListener('pointercancel', end);
 	});
 
 	document.addEventListener('input', (event) => {

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The media modal shows "Saving focal point …" from the first change and "Focal point saved." (or a failure) once its `save-attachment-compat` request returns; the strings ride on the picker as `data-*` attributes, since `window.afpPicker` exists on the edit screen only. Blocks in the editor that show that image get a semi-transparent overlay from the same moment until the refetched attachment carries the new point (`afp:saving` event from the picker, cleared after the refetch or after 15 s).
+- A point changed while the modal is still saving the previous one is no longer reset when the field re-renders: the picker keeps the newest point per attachment, puts it back into the re-rendered field and saves it. The editor refetches and lifts the overlay only on `afp:saved`, once the newest point is stored. The overlay greys and softens the block (`backdrop-filter`) under a light veil and shows a spinner on a dark disc, so it reads on light and dark images alike; with reduced motion the spinner stands still.
+- A point set in the media modal no longer snaps back to the stored one when the library refreshes the attachment, for instance when scrolling loads the page of the grid that holds the selected image. WordPress re-renders the field from its cached markup on the model's `add` event; the picker now puts the unsaved point back into any re-rendered field and saves from the field that is in the page, where the delayed save used to go to the detached old one and never ran. A drag also follows the pointer on `document`, so a re-render mid-drag no longer leaves it hanging or pins the point to a corner.
 - A point saved in the media modal shows in the open block editor at once. The modal saves over admin-ajax (`save-attachment-compat`), past `core-data`, so the editor kept the old attachment until a reload; `editor-preview.js` now invalidates the cached attachment after that request and the blocks fetch it again.
 
 ## 0.3.2
