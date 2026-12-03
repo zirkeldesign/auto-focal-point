@@ -4,7 +4,7 @@ Tags: focal point, thumbnails, crop, images, object-fit
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 0.3.1
+Stable tag: 0.3.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,6 +75,9 @@ Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post
 2. One photo, two crops: without a focal point WordPress crops from the centre, with one the subject stays in frame, in generated image sizes and in CSS object-fit alike.
 
 == Changelog ==
+
+= 0.3.2 =
+* Improved: The focal point control of Cover and Media & Text blocks shows the image's focal point instead of the centre.
 
 = 0.3.1 =
 * Improved: The block editor shows the image's focal point on Cover, Media & Text and Image blocks that have none of their own, as the published page does.
