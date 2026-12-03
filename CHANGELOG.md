@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - The picker follows the pointer: press on the preview, drag, release. The marker shrinks to 60 % while dragging, and the point is saved on release, after the same settle delay as before. Touch drags move the point instead of scrolling (`touch-action: none`).
 - On the attachment edit screen the point is written through the REST API (`wp/v2/media/<id>`, meta `_auto_focal_point`) as soon as it settles, with a status line under the inputs, so it no longer waits for "Update" while the media modal saves at once. "Update" still submits the inputs; an unchanged point does not recrop again. REST config comes in through `window.afpPicker` on that screen only.

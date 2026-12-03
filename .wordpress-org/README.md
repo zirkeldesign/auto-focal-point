@@ -8,7 +8,7 @@ The icon, banner and screenshots shown on the plugin's WordPress.org listing. Th
 | `icon-256x256.png`, `icon-128x128.png` | Raster icons |
 | `banner.svg` | Banner source, not deployed |
 | `banner-1544x500.png`, `banner-772x250.png` | Banners |
-| `screenshot-1.png` | The focal point field in the media modal |
+| `screenshot-1.png` | The focal point field in the media modal, with "Detect automatically" |
 | `screenshot-2.png` | One photo, two crops: a 3:1 image size and a 2:1 object-fit crop, each without and with a focal point |
 
 ## Design

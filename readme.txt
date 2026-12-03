@@ -4,7 +4,7 @@ Tags: focal point, thumbnails, crop, images, object-fit
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,17 +16,14 @@ WordPress crops thumbnails from the centre of an image, and themes cut images to
 
 = Built differently =
 
-* **Set it in the media library.** Click the part of the image that must stay in frame, or type the position in percent. The cropped sizes of that image are generated again straight away.
+* **Set it in the media library.** Click or drag on the part of the image that must stay in frame, type the position in percent, or let "Detect automatically" suggest a point. The point is saved at once, in the media library and on the image's edit screen, and the cropped sizes of that image are generated again straight away.
+* **Detection stays on your site.** "Detect automatically" looks for the most distinct colours and skin tones in your browser. No image is sent anywhere. It is a suggestion you can correct with one click.
 
 * **No JavaScript on your site.** Images with a focal point get an inline `object-position`, so `object-fit: cover` keeps the subject in frame at any box size. Nothing is measured or recalculated in the browser.
 * **Thumbnails crop around the subject.** Hard-cropped image sizes are cut around the focal point when they are generated. WordPress still decides whether and how large to crop; only the position moves.
 * **Keeps your image editor.** The plugin does not replace WordPress's image editor, so Imagick, and plugins that build on it, keep working.
 * **Works in the block editor and Elementor.** Besides images, the point also positions backgrounds: Cover with a fixed or repeated background, Group and other blocks with a background image, Media & Text set to crop to fill, and Elementor section and container backgrounds.
 * **Your choices win.** A position set on the block or widget itself, such as a Cover focal point, a Group background position or an Elementor "Object Position" or background "Position", is kept. The image's focal point only fills in where nothing was chosen. An image size registered with an explicit crop position, such as top left, keeps it too.
-
-= Coming next =
-
-* Focal points suggested automatically on upload, detected in your browser. No image leaves your site.
 
 = More from zirkel.design =
 
@@ -54,6 +51,10 @@ Everything that outputs images through WordPress's own image functions: the bloc
 
 Yes. `wp auto-focal-point import-theia` copies the focal points Theia stored. Theia's own data is left in place, so you can switch back. Use `--dry-run` to see how many points would be imported, and `--overwrite` to replace points that are already set.
 
+= How good is "Detect automatically"? =
+
+Good enough as a starting point, not a face or object recognition. It looks for the parts of the image that stand out in colour and for skin tones, and leans towards the upper third. With two subjects it picks a point between them. Check the suggestion and drag the point if needed. It only works for images served from your own site: images on a CDN or another domain cannot be read by the browser, and the field says so.
+
 = Can my theme read the focal point? =
 
 Yes. `auto_focal_point_get_position( $attachment_id )` returns `[ x, y ]` as fractions from the top left (`[ 0.5, 0.5 ]` is the centre), or `null` when no point is set.
@@ -68,10 +69,15 @@ Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post
 
 == Screenshots ==
 
-1. The focal point field in the media library: click the part of the image that must stay in frame.
+1. The focal point field in the media library: click or drag on the part of the image that must stay in frame, or let "Detect automatically" suggest a point.
 2. One photo, two crops: without a focal point WordPress crops from the centre, with one the subject stays in frame, in generated image sizes and in CSS object-fit alike.
 
 == Changelog ==
+
+= 0.2.0 =
+* Added: Drag the focal point on the preview; the marker shrinks while dragging so you can see the spot underneath.
+* Added: "Detect automatically" suggests a focal point, worked out in your browser.
+* Improved: On the image's edit screen the focal point is saved at once, as in the media library, so a change can no longer be lost by leaving the page without "Update".
 
 = 0.1.1 =
 * Fixed: Clicking the focal point preview always sets the point; a small mouse movement no longer opens the upload overlay instead.
