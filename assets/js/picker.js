@@ -80,7 +80,14 @@
 	const timers = new WeakMap();
 	const settled = new WeakSet();
 
+	// The newest point per attachment, so a change made while the modal is still saving the
+	// previous one survives the field being re-rendered with the older values.
+	const latest = new Map();
+
 	const commitLater = (picker) => {
+		const { x, y, source } = parts(picker);
+
+		latest.set(picker.dataset.attachmentId, { x: x.value, y: y.value, source: source?.value });
 		// The modal shows nothing while it waits, saves and recrops; the status line does.
 		setStatus(picker, picker.dataset.saving);
 		// The block editor dims the blocks that show this image until it has the new point.
@@ -110,9 +117,31 @@
 			return;
 		}
 
-		document.querySelectorAll(`.afp-picker[data-attachment-id="${Number(params.get('id'))}"]`).forEach((picker) => {
-			setStatus(picker, xhr.responseJSON?.success ? picker.dataset.saved : picker.dataset.failed);
+		const id = String(Number(params.get('id')));
+		const wanted = latest.get(id);
+		const outdated = wanted && (wanted.x !== params.get(`attachments[${id}][afp_x]`) || wanted.y !== params.get(`attachments[${id}][afp_y]`));
+
+		document.querySelectorAll(`.afp-picker[data-attachment-id="${id}"]`).forEach((picker) => {
+			if (!outdated) {
+				setStatus(picker, xhr.responseJSON?.success ? picker.dataset.saved : picker.dataset.failed);
+
+				return;
+			}
+
+			const fields = parts(picker);
+
+			fields.x.value = wanted.x;
+			fields.y.value = wanted.y;
+			setSource(picker, wanted.source || 'manual');
+			moveMarker(picker);
+			commitLater(picker);
 		});
+
+		if (!outdated) {
+			latest.delete(id);
+			// The newest point is stored: the block editor can fetch it and lift its overlay.
+			document.dispatchEvent(new CustomEvent('afp:saved', { detail: { id: Number(id) } }));
+		}
 	});
 
 	document.addEventListener(

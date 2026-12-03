@@ -33,6 +33,7 @@
 
 	// Attachments whose point is being saved in the media modal, until the editor has the new one.
 	const pending = new Set();
+	const latestStart = new Map();
 	const listeners = new Set();
 	const notify = () => listeners.forEach((listener) => listener());
 	const subscribe = (listener) => {
@@ -52,10 +53,13 @@
 			return;
 		}
 
+		const started = performance.now();
+
 		pending.add(id);
+		latestStart.set(id, started);
 		notify();
-		// Input the modal refuses to save never reaches ajaxComplete.
-		setTimeout(() => settle(id), 15000);
+		// Input the modal refuses to save is never reported as saved; only the newest change may time out.
+		setTimeout(() => latestStart.get(id) === started && settle(id), 20000);
 	});
 
 	const withFocalPointPreview = compose.createHigherOrderComponent(
@@ -85,7 +89,7 @@
 			const rules = [];
 
 			if (busy) {
-				rules.push(`#block-${props.clientId} { position: relative; } #block-${props.clientId}::after { content: ""; position: absolute; inset: 0; z-index: 20; background: rgb(255 255 255 / 0.6); cursor: progress; }`);
+				rules.push(`#block-${props.clientId} { position: relative; } #block-${props.clientId}::after { content: ""; position: absolute; inset: 0; z-index: 20; background: rgb(255 255 255 / 0.35); cursor: progress; }`);
 			}
 
 			// Cover and Media & Text get the point as a prop only, so their preview and their
@@ -110,16 +114,11 @@
 
 	hooks.addFilter('editor.BlockEdit', 'auto-focal-point/focal-point-preview', withFocalPointPreview);
 
-	// The media modal saves over admin-ajax, past core-data, so the editor kept the old
-	// point until a reload. Drop the cached attachment and the blocks fetch it again.
-	window.jQuery?.(document).ajaxComplete((event, xhr, settings) => {
-		const params = new URLSearchParams(typeof settings?.data === 'string' ? settings.data : '');
-
-		if (params.get('action') !== 'save-attachment-compat') {
-			return;
-		}
-
-		const id = Number(params.get('id'));
+	// The media modal saves over admin-ajax, past core-data, so the editor kept the old point
+	// until a reload. Once the picker reports the newest point stored, drop the cached
+	// attachment; the blocks fetch it again and the overlay goes.
+	document.addEventListener('afp:saved', (event) => {
+		const id = Number(event.detail?.id);
 
 		if (!id) {
 			return;
@@ -129,4 +128,5 @@
 		data.dispatch('core').invalidateResolution('getEntityRecord', ['postType', 'attachment', id]);
 		data.resolveSelect('core').getMedia(id).finally(() => settle(id));
 	});
+
 })(window.wp);
