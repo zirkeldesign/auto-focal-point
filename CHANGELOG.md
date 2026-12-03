@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A point saved in the media modal shows in the open block editor at once. The modal saves over admin-ajax (`save-attachment-compat`), past `core-data`, so the editor kept the old attachment until a reload; `editor-preview.js` now invalidates the cached attachment after that request and the blocks fetch it again.
+
 ## 0.3.2
 
 - Cover and Media & Text get the image's point as a prop instead of a `<style>` rule, so their "Focal point" control shows it too instead of 50 / 50. The store and the saved block stay without a point; moving the control sets one on the block as before. Image keeps the `<style>` rule, it has no such control.

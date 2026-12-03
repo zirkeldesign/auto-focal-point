@@ -74,4 +74,23 @@
 	);
 
 	hooks.addFilter('editor.BlockEdit', 'auto-focal-point/focal-point-preview', withFocalPointPreview);
+
+	// The media modal saves over admin-ajax, past core-data, so the editor kept the old
+	// point until a reload. Drop the cached attachment and the blocks fetch it again.
+	window.jQuery?.(document).ajaxComplete((event, xhr, settings) => {
+		const params = new URLSearchParams(typeof settings?.data === 'string' ? settings.data : '');
+
+		if (params.get('action') !== 'save-attachment-compat') {
+			return;
+		}
+
+		const id = Number(params.get('id'));
+
+		if (!id) {
+			return;
+		}
+
+		data.dispatch('core').invalidateResolution('getMedia', [id]);
+		data.dispatch('core').invalidateResolution('getEntityRecord', ['postType', 'attachment', id]);
+	});
 })(window.wp);
