@@ -13,6 +13,8 @@
 	height: auto;
 	-webkit-user-drag: none;
 	user-select: none;
+	/* Touch drags move the point instead of scrolling the page. */
+	touch-action: none;
 }
 
 .afp-picker__marker {
@@ -24,10 +26,29 @@
 	border-radius: 50%;
 	box-shadow: 0 0 0 2px #2271b1, 0 1px 4px rgb(0 0 0 / 0.5);
 	pointer-events: none;
+	transition: transform 0.12s ease-out;
+}
+
+/* Smaller while dragging, so the spot under it stays visible. */
+.afp-picker.is-dragging .afp-picker__marker {
+	transform: scale(0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.afp-picker__marker {
+		transition: none;
+	}
 }
 
 .afp-picker__inputs {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px 12px;
+}
+
+.afp-picker__status {
+	display: block;
+	min-height: 1.5em;
+	margin-top: 4px;
+	color: #50575e;
 }

@@ -13,8 +13,9 @@ use ZirkelDesign\AutoFocalPoint\FocalPointStore;
  * Focal point field in the media modal and on the attachment edit screen.
  *
  * Two percentage inputs carry the value, so the field works without JavaScript
- * and from the keyboard; picker.js only adds click-to-set on the preview. Saving
- * goes through core's attachment save path, which checks the nonce.
+ * and from the keyboard; picker.js adds click and drag on the preview. The media
+ * modal saves through core's attachment save path, which checks the nonce; on the
+ * edit screen picker.js writes the point over REST as soon as it settles.
  */
 final class FocalPointField
 {
@@ -64,8 +65,13 @@ final class FocalPointField
         $fields['afp_focal_point'] = [
             'label' => esc_html__('Focal point', 'auto-focal-point'),
             'input' => 'html',
-            'html' => sprintf('<div class="afp-picker">%s<span class="afp-picker__inputs">%s</span></div>', $image, $inputs),
-            'helps' => esc_html__('Click the part of the image that must stay in frame. Leave both values empty to crop from the centre.', 'auto-focal-point'),
+            'html' => sprintf(
+                '<div class="afp-picker" data-attachment-id="%d">%s<span class="afp-picker__inputs">%s</span><span class="afp-picker__status" role="status"></span></div>',
+                $post->ID,
+                $image,
+                $inputs,
+            ),
+            'helps' => esc_html__('Click or drag on the part of the image that must stay in frame. Leave both values empty to crop from the centre.', 'auto-focal-point'),
         ];
 
         return $fields;
@@ -138,5 +144,17 @@ final class FocalPointField
         }
 
         self::enqueue();
+
+        // The edit screen saves only on "Update"; the picker writes the point at once over REST instead, as the media modal does.
+        wp_add_inline_script('auto-focal-point-picker', 'window.afpPicker = '.wp_json_encode([
+            'root' => esc_url_raw(rest_url()),
+            'nonce' => wp_create_nonce('wp_rest'),
+            'metaKey' => FocalPointStore::META_KEY,
+            'i18n' => [
+                'saving' => __('Saving focal point …', 'auto-focal-point'),
+                'saved' => __('Focal point saved.', 'auto-focal-point'),
+                'failed' => __('The focal point could not be saved. It will be saved with "Update".', 'auto-focal-point'),
+            ],
+        ]).';', 'before');
     }
 }
