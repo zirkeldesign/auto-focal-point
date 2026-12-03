@@ -26,6 +26,22 @@ final class CoreBlocks
         add_filter('render_block_core/media-text', [self::class, 'mediaText'], 10, 3);
         add_filter('render_block_core/cover', [self::class, 'cover'], 10, 3);
         add_filter('render_block_data', [self::class, 'backgroundSupport']);
+        add_action('enqueue_block_editor_assets', [self::class, 'enqueueEditorPreview']);
+    }
+
+    /**
+     * Shows the image's focal point in the editor wherever the front end applies it.
+     */
+    public static function enqueueEditorPreview(): void
+    {
+        wp_enqueue_script(
+            'auto-focal-point-editor-preview',
+            \AUTO_FOCAL_POINT_URL.'assets/js/editor-preview.js',
+            ['wp-hooks', 'wp-compose', 'wp-data', 'wp-element', 'wp-core-data'],
+            \AUTO_FOCAL_POINT_VERSION,
+            // In the head, so the filter is in place before the editor renders its first blocks.
+            false,
+        );
     }
 
     public static function mediaText(mixed $content, mixed $block = [], mixed $instance = null): mixed

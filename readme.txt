@@ -76,6 +76,9 @@ Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post
 
 == Changelog ==
 
+= Unreleased =
+* Improved: The block editor shows the image's focal point on Cover, Media & Text and Image blocks that have none of their own, as the published page does.
+
 = 0.3.0 =
 * Added: Import focal points from Media Focus Point and WP SmartCrop.
 * Changed: One command, `wp auto-focal-point import`, finds and imports focal points from all supported plugins. It replaces `wp auto-focal-point import-theia`.

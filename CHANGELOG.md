@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The block editor previews the image's focal point on Cover, Media & Text (crop to fill) and Image blocks that have no focal point of their own (`assets/js/editor-preview.js`, an `editor.BlockEdit` filter that adds a scoped `<style>`). Nothing is written into the block. The point comes from the attachment's REST meta through `core-data`; a point changed in the media modal shows after the editor reloads.
+
 ## 0.3.0
 
 - `wp auto-focal-point import [--from=<plugins>] [--overwrite] [--dry-run]` replaces `import-theia`. Without `--from` it imports from every plugin whose meta key holds rows on attachments, active or not; `--from` takes `theia`, `media-focus-point`, `smartcrop`, comma-separated, in that order. With several sources the first one fills an image, or the last with `--overwrite`. Sources live in `Cli/Import/` behind a `Source` interface.
