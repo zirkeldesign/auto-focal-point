@@ -1,55 +1,75 @@
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de_DE\n"
+"Language-Team: German\n"
+"Last-Translator: zirkel.design <hello@zirkel.design>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-03T10:52:56+00:00\n"
+"POT-Creation-Date: 2026-12-02T18:05:41+00:00\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: Auto Focal Point 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zirkeldesign/auto-focal-point/issues\n"
-"Last-Translator: zirkel.design <hello@zirkel.design>\n"
-"Language-Team: German\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T18:05:41+00:00\n"
-"PO-Revision-Date: 2026-12-02T18:05:41+00:00\n"
-"Language: de_DE\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: auto-focal-point\n"
 
 #. Plugin Name of the plugin
-#: auto-focal-point.php
+#: auto-focal-point.php:4
 msgid "Auto Focal Point"
 msgstr "Auto Focal Point"
 
-#. Description of the plugin
-#: auto-focal-point.php
-msgid "Set a focal point per image so every crop keeps the subject in frame, in generated thumbnails and in CSS object-fit images alike."
-msgstr "Ein Fokuspunkt pro Bild, damit jeder Zuschnitt das Motiv im Bild behält, in erzeugten Vorschaubildern ebenso wie bei Bildern mit CSS object-fit."
-
-#: src/Admin/FocalPointField.php:46
-msgid "Horizontal (%)"
-msgstr "Horizontal (%)"
-
-#: src/Admin/FocalPointField.php:46
-msgid "Vertical (%)"
-msgstr "Vertikal (%)"
-
-#: src/Admin/FocalPointField.php:65
-msgid "Focal point"
-msgstr "Fokuspunkt"
-
-#: src/Admin/FocalPointField.php:68
-msgid "Click the part of the image that must stay in frame. Leave both values empty to crop from the centre."
-msgstr "Klicke auf den Teil des Bildes, der im Ausschnitt bleiben muss. Lass beide Werte leer, um von der Mitte aus zuzuschneiden."
-
 #. Plugin URI of the plugin
-#: auto-focal-point.php
+#: auto-focal-point.php:5
 msgid "https://github.com/zirkeldesign/auto-focal-point"
 msgstr ""
 
+#. Description of the plugin
+#: auto-focal-point.php:6
+msgid "Set a focal point per image so every crop keeps the subject in frame, in generated thumbnails and in CSS object-fit images alike."
+msgstr "Ein Fokuspunkt pro Bild, damit jeder Zuschnitt das Motiv im Bild behält, in erzeugten Vorschaubildern ebenso wie bei Bildern mit CSS object-fit."
+
 #. Author of the plugin
-#: auto-focal-point.php
+#: auto-focal-point.php:8
 msgid "zirkel.design"
 msgstr ""
 
 #. Author URI of the plugin
-#: auto-focal-point.php
+#: auto-focal-point.php:9
 msgid "https://zirkel.design"
 msgstr ""
+
+#: src/Admin/FocalPointField.php:48
+msgid "Horizontal (%)"
+msgstr "Horizontal (%)"
+
+#: src/Admin/FocalPointField.php:48
+msgid "Vertical (%)"
+msgstr "Vertikal (%)"
+
+#: src/Admin/FocalPointField.php:68
+msgid "No focal point could be detected in this image."
+msgstr "In diesem Bild konnte kein Fokuspunkt erkannt werden."
+
+#: src/Admin/FocalPointField.php:69
+msgid "Detect automatically"
+msgstr "Automatisch erkennen"
+
+#: src/Admin/FocalPointField.php:79
+msgid "Focal point"
+msgstr "Fokuspunkt"
+
+#: src/Admin/FocalPointField.php:89
+msgid "Click or drag on the part of the image that must stay in frame, or let \"Detect automatically\" suggest a point. Leave both values empty to crop from the centre."
+msgstr "Klicke auf den Teil des Bildes, der im Ausschnitt bleiben muss, zieh den Punkt dorthin oder lass ihn mit „Automatisch erkennen“ vorschlagen. Lass beide Werte leer, um von der Mitte aus zuzuschneiden."
+
+#: src/Admin/FocalPointField.php:173
+msgid "Saving focal point …"
+msgstr "Fokuspunkt wird gespeichert …"
+
+#: src/Admin/FocalPointField.php:174
+msgid "Focal point saved."
+msgstr "Fokuspunkt gespeichert."
+
+#: src/Admin/FocalPointField.php:175
+msgid "The focal point could not be saved. It will be saved with \"Update\"."
+msgstr "Der Fokuspunkt konnte nicht gespeichert werden. Er wird mit „Aktualisieren“ gespeichert."

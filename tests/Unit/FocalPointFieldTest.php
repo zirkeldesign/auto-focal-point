@@ -14,6 +14,15 @@ it('turns percent inputs into a manual point', function () {
         ->and($point->source)->toBe(FocalPoint::SOURCE_MANUAL);
 });
 
+it('keeps a detected or imported source and falls back to manual', function (mixed $source, string $expected) {
+    expect(FocalPointField::parse('40', '30', $source)->source)->toBe($expected);
+})->with([
+    [FocalPoint::SOURCE_DETECTED, FocalPoint::SOURCE_DETECTED],
+    [FocalPoint::SOURCE_IMPORTED, FocalPoint::SOURCE_IMPORTED],
+    ['anything', FocalPoint::SOURCE_MANUAL],
+    [null, FocalPoint::SOURCE_MANUAL],
+]);
+
 it('clears the point when both inputs are empty', function () {
     expect(FocalPointField::parse('', ' '))->toBeNull();
 });

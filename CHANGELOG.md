@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The picker follows the pointer: press on the preview, drag, release. The marker shrinks to 60 % while dragging, and the point is saved on release, after the same settle delay as before. Touch drags move the point instead of scrolling (`touch-action: none`).
+- On the attachment edit screen the point is written through the REST API (`wp/v2/media/<id>`, meta `_auto_focal_point`) as soon as it settles, with a status line under the inputs, so it no longer waits for "Update" while the media modal saves at once. "Update" still submits the inputs; an unchanged point does not recrop again. REST config comes in through `window.afpPicker` on that screen only.
+- "Detect automatically" suggests a point in the browser, without a model: Lab colour distance to the image mean on a 160 px copy of the preview, skin tones weighted up, a pull towards the upper third, and the weighted centre of the top fifth of pixels, so two subjects give a point between them. It ignores any point already set and saves the result with source `detected`, through the same path as a click. A hidden `afp_source` input carries the source; a click, drag or typed value sets it back to `manual`.
+
 ## 0.1.1
 
 - The picker preview is no longer draggable (`draggable="false"`, `-webkit-user-drag: none`). A click with a little mouse movement started a native image drag, which the media library read as a file drop: its upload overlay appeared and no point was set.
