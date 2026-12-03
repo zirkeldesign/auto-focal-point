@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - The picker preview is no longer draggable (`draggable="false"`, `-webkit-user-drag: none`). A click with a little mouse movement started a native image drag, which the media library read as a file drop: its upload overlay appeared and no point was set.
 
