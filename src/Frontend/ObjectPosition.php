@@ -19,6 +19,11 @@ use ZirkelDesign\AutoFocalPoint\FocalPointStore;
  */
 final class ObjectPosition
 {
+    /** Marks an image whose position a page builder already set, so the content filter skips it too. */
+    public const SKIP_ATTRIBUTE = 'data-afp-skip';
+
+    private static int $suspended = 0;
+
     public static function register(): void
     {
         add_filter('wp_get_attachment_image_attributes', [self::class, 'attributes'], 10, 2);
@@ -31,6 +36,12 @@ final class ObjectPosition
      */
     public static function attributes(array $attributes, WP_Post $attachment): array
     {
+        if (self::$suspended > 0) {
+            $attributes[self::SKIP_ATTRIBUTE] = '';
+
+            return $attributes;
+        }
+
         $point = FocalPointStore::get($attachment->ID);
 
         if ($point === null) {
@@ -60,7 +71,7 @@ final class ObjectPosition
 
         $processor = new WP_HTML_Tag_Processor($tag);
 
-        if (! $processor->next_tag(['tag_name' => 'IMG'])) {
+        if (! $processor->next_tag(['tag_name' => 'IMG']) || $processor->get_attribute(self::SKIP_ATTRIBUTE) !== null) {
             return $tag;
         }
 
@@ -74,6 +85,19 @@ final class ObjectPosition
         $processor->set_attribute('style', $style);
 
         return $processor->get_updated_html();
+    }
+
+    /**
+     * Leave images alone while a builder element with its own position renders.
+     */
+    public static function suspend(): void
+    {
+        self::$suspended++;
+    }
+
+    public static function resume(): void
+    {
+        self::$suspended = max(0, self::$suspended - 1);
     }
 
     /**

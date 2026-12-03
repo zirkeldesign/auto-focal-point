@@ -33,6 +33,7 @@ wp core install --path="$WPDIR" --url=http://localhost --title=AFP \
 
 ln -s "$PLUGIN_DIR" "$WPDIR/wp-content/plugins/auto-focal-point"
 wp plugin activate auto-focal-point --path="$WPDIR" >/dev/null
+wp plugin install elementor --activate --path="$WPDIR" >/dev/null 2>&1 || echo "⚠️  Elementor could not be installed; its checks are skipped."
 
 echo "🔎 Running checks ..."
 wp eval-file "$PLUGIN_DIR/bin/integration-check.php" --path="$WPDIR" --user=admin 2>&1 | grep -v -E '^(Deprecated|PHP Deprecated)'

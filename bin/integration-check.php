@@ -5,9 +5,12 @@
  * No strict_types declaration: wp eval-file evals the file, where it may not come first.
  */
 
+use Elementor\Core\Files\CSS\Post;
+use Elementor\Plugin;
 use ZirkelDesign\AutoFocalPoint\Admin\FocalPointField;
 use ZirkelDesign\AutoFocalPoint\Cli\ImportTheiaCommand;
 use ZirkelDesign\AutoFocalPoint\Crop\CacheBust;
+use ZirkelDesign\AutoFocalPoint\Editor\Elementor;
 use ZirkelDesign\AutoFocalPoint\FocalPoint;
 use ZirkelDesign\AutoFocalPoint\FocalPointStore;
 
@@ -164,6 +167,61 @@ $check('the deferred event recrops with the latest point', CacheBust::revision($
 
 $label = apply_filters('attachment_fields_to_edit', [], get_post($id))['afp_focal_point']['label'] ?? '';
 $check('field label is escaped', $label === esc_html($label));
+
+echo 'Core blocks'.PHP_EOL;
+$editorImage = $upload('editor.jpg');
+FocalPointStore::set($editorImage, new FocalPoint(0.6, 0.2));
+$editorUrl = (string) wp_get_attachment_url($editorImage);
+$mediaText = static fn (string $attrs): string => do_blocks("<!-- wp:media-text {\"mediaId\":{$editorImage},\"mediaType\":\"image\",\"imageFill\":true{$attrs}} --><div class=\"wp-block-media-text is-image-fill-element\"><figure class=\"wp-block-media-text__media\"><img src=\"{$editorUrl}\" alt=\"\" class=\"wp-image-{$editorImage} size-full\" style=\"object-position:50% 50%\"/></figure><div class=\"wp-block-media-text__content\"></div></div><!-- /wp:media-text -->");
+$check('Media & Text "crop to fill" takes the point instead of 50% 50%', str_contains($mediaText(''), 'object-position:60% 20%') && ! str_contains($mediaText(''), '50% 50%'));
+$check('Media & Text with its own focal point keeps it', str_contains($mediaText(',"focalPoint":{"x":0.1,"y":0.1}'), 'object-position:50% 50%'));
+$parallax = do_blocks("<!-- wp:cover {\"url\":\"{$editorUrl}\",\"id\":{$editorImage},\"hasParallax\":true,\"dimRatio\":50} --><div class=\"wp-block-cover has-parallax\"><div class=\"wp-block-cover__image-background wp-image-{$editorImage} has-parallax\" style=\"background-position:50% 50%;background-image:url({$editorUrl})\"></div><span aria-hidden=\"true\" class=\"wp-block-cover__background has-background-dim\"></span><div class=\"wp-block-cover__inner-container\"></div></div><!-- /wp:cover -->");
+$check('Cover with a fixed background gets background-position from the point', str_contains($parallax, 'background-position:60% 20%') && str_contains($parallax, "background-image:url({$editorUrl})"));
+$cover = wp_filter_content_tags(do_blocks("<!-- wp:cover {\"url\":\"{$editorUrl}\",\"id\":{$editorImage},\"dimRatio\":50} --><div class=\"wp-block-cover\"><img class=\"wp-block-cover__image-background wp-image-{$editorImage}\" alt=\"\" src=\"{$editorUrl}\" data-object-fit=\"cover\"/><div class=\"wp-block-cover__inner-container\"></div></div><!-- /wp:cover -->"));
+$check('Cover with an image background gets object-position', str_contains($cover, 'object-position: 60% 20%'));
+$group = do_blocks("<!-- wp:group {\"style\":{\"background\":{\"backgroundImage\":{\"url\":\"{$editorUrl}\",\"id\":{$editorImage},\"source\":\"file\"}}}} --><div class=\"wp-block-group\"></div><!-- /wp:group -->");
+$check('Group background image gets background-position', str_contains($group, 'background-position:60% 20%'));
+$groupChosen = do_blocks("<!-- wp:group {\"style\":{\"background\":{\"backgroundImage\":{\"url\":\"{$editorUrl}\",\"id\":{$editorImage},\"source\":\"file\"},\"backgroundPosition\":\"10% 90%\"}}} --><div class=\"wp-block-group\"></div><!-- /wp:group -->");
+$check('Group background with a chosen position keeps it', str_contains($groupChosen, 'background-position:10% 90%') && ! str_contains($groupChosen, '60% 20%'));
+
+if (class_exists('\Elementor\Plugin')) {
+    echo 'Elementor '.ELEMENTOR_VERSION.PHP_EOL;
+    $imageSetting = ['id' => $editorImage, 'url' => $editorUrl];
+    $data = [
+        ['id' => 'c1', 'elType' => 'container', 'settings' => ['background_background' => 'classic', 'background_image' => $imageSetting], 'elements' => [
+            ['id' => 'w1', 'elType' => 'widget', 'widgetType' => 'image', 'settings' => ['image' => $imageSetting, 'height' => ['unit' => 'px', 'size' => 200], 'object-fit' => 'cover'], 'elements' => []],
+            ['id' => 'w2', 'elType' => 'widget', 'widgetType' => 'image', 'settings' => ['image' => $imageSetting, 'height' => ['unit' => 'px', 'size' => 200], 'object-fit' => 'cover', 'object-position' => 'top left'], 'elements' => []],
+        ]],
+        ['id' => 'c2', 'elType' => 'container', 'settings' => ['background_background' => 'classic', 'background_image' => $imageSetting, 'background_position' => 'bottom right'], 'elements' => []],
+    ];
+    $page = wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Elementor']);
+    update_post_meta($page, '_elementor_edit_mode', 'builder');
+    update_post_meta($page, '_elementor_version', ELEMENTOR_VERSION);
+    update_post_meta($page, '_elementor_data', wp_slash(wp_json_encode($data)));
+
+    $css = Post::create($page);
+    $css->update();
+    $content = (string) $css->get_content();
+    $check('container with "Position: Default" gets background-position 60% 20%', (bool) preg_match('/\.elementor-element-c1[^{]*\{[^}]*background-position:\s*60%\s+20%/', $content));
+    $check('container with a chosen position keeps it', str_contains($content, 'bottom right') && ! preg_match('/\.elementor-element-c2[^{]*\{[^}]*60%\s+20%/', $content));
+    $check('the saved Elementor data is not changed', ! str_contains((string) get_post_meta($page, '_elementor_data', true), 'initial'));
+
+    $html = Plugin::$instance->frontend->get_builder_content($page);
+    $html = wp_filter_content_tags($html);
+    $w1 = preg_match('/elementor-element-w1.*?<img[^>]*>/s', $html, $m1) ? $m1[0] : '';
+    $w2 = preg_match('/elementor-element-w2.*?<img[^>]*>/s', $html, $m2) ? $m2[0] : '';
+    $check('Image widget without its own Object Position gets the point', str_contains($w1, 'object-position: 60% 20%'));
+    $check('Image widget with "Top Left" keeps Elementor\'s position, also after the content filter', $w2 !== '' && ! str_contains($w2, 'object-position') && str_contains($w2, 'data-afp-skip'));
+
+    $meta = get_post_meta($page, '_elementor_css', true);
+    remove_action('shutdown', [Elementor::class, 'clearCache']);
+    FocalPointStore::set($editorImage, new FocalPoint(0.3, 0.7));
+    $scheduled = has_action('shutdown', [Elementor::class, 'clearCache']) !== false;
+    Elementor::clearCache();
+    $check('moving a point clears Elementor\'s CSS cache at the end of the request', $meta !== '' && $scheduled && get_post_meta($page, '_elementor_css', true) !== $meta);
+} else {
+    echo 'Elementor not installed, skipped'.PHP_EOL;
+}
 
 echo 'Plugin errors'.PHP_EOL;
 restore_error_handler();

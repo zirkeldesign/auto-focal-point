@@ -21,7 +21,8 @@ WordPress crops thumbnails from the centre of an image, and themes cut images to
 * **No JavaScript on your site.** Images with a focal point get an inline `object-position`, so `object-fit: cover` keeps the subject in frame at any box size. Nothing is measured or recalculated in the browser.
 * **Thumbnails crop around the subject.** Hard-cropped image sizes are cut around the focal point when they are generated. WordPress still decides whether and how large to crop; only the position moves.
 * **Keeps your image editor.** The plugin does not replace WordPress's image editor, so Imagick, and plugins that build on it, keep working.
-* **Theme choices win.** An image size registered with an explicit crop position, such as top left, keeps it. An `object-position` that is already set, for example by the Cover block, is left alone.
+* **Works in the block editor and Elementor.** Besides images, the point also positions backgrounds: Cover with a fixed or repeated background, Group and other blocks with a background image, Media & Text set to crop to fill, and Elementor section and container backgrounds.
+* **Your choices win.** A position set on the block or widget itself, such as a Cover focal point, a Group background position or an Elementor "Object Position" or background "Position", is kept. The image's focal point only fills in where nothing was chosen. An image size registered with an explicit crop position, such as top left, keeps it too.
 
 = Coming next =
 
@@ -44,6 +45,10 @@ WordPress crops thumbnails from the centre of an image, and themes cut images to
 = Does it change my existing thumbnails? =
 
 Only when they are generated again. Run `wp media regenerate` or a thumbnail regeneration plugin after setting or importing focal points.
+
+= Which editors and page builders are supported? =
+
+Everything that outputs images through WordPress's own image functions: the block editor (Image, Gallery, Cover, Media & Text, Featured Image, Query Loop), Elementor's Image and Image Box widgets and its section and container backgrounds, WPBakery's Single Image and Gallery, and most themes. Not yet covered are images a builder prints without WordPress's image functions, such as Elementor's Image Carousel and Pro Gallery, images in a custom size typed into Elementor or WPBakery, and WPBakery row backgrounds.
 
 = Can I move from Theia Smart Thumbnails? =
 
@@ -70,3 +75,4 @@ Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post
 * Added: Import from Theia Smart Thumbnails with WP-CLI.
 * Added: Browsers, page caches and CDNs fetch an image again after it was recropped.
 * Added: German translations (formal and informal).
+* Added: Focal points for backgrounds in the block editor and Elementor, and for Media & Text images; positions chosen on the block or widget are kept.

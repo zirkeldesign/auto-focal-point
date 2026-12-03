@@ -13,3 +13,5 @@
 - Images edited in core's image editor recrop from the edited file instead of reverting to the original upload.
 - Hook callbacks accept loose values (`null`, `''`) instead of failing on them.
 - German translations (`de_DE`, `de_DE_formal`); `bin/integration-check.sh` against a throwaway WordPress.
+- Editors: Media & Text "crop to fill" and Cover with a fixed or repeated background take the point when the block has no focalPoint of its own (`render_block_core/*`); blocks with background image support get it as `backgroundPosition` when none is set (`render_block_data`).
+- Elementor: section/column/container backgrounds with "Position: Default" are switched to Custom at the point in `elementor/element/before_parse_css`, so Elementor writes the rule with its own selectors and breakpoints; the saved data is not touched. An Image widget with its own Object Position keeps it (`data-afp-skip` stops the content filter too). A moved point clears Elementor's CSS cache once at shutdown.
