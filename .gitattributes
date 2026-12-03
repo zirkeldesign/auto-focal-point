@@ -1,0 +1,16 @@
+# Mirrors .distignore for the Composer zip (GitHub's archive), which installs the plugin on our own sites.
+/.distignore export-ignore
+/.editorconfig export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
+/.wordpress-org export-ignore
+/CHANGELOG.md export-ignore
+/README.md export-ignore
+/bin export-ignore
+/composer.lock export-ignore
+/get-version.php export-ignore
+/phpstan.neon export-ignore
+/phpunit.xml export-ignore
+/pint.json export-ignore
+/tests export-ignore
