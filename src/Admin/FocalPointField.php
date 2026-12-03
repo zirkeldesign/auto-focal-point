@@ -79,8 +79,11 @@ final class FocalPointField
             'label' => esc_html__('Focal point', 'auto-focal-point'),
             'input' => 'html',
             'html' => sprintf(
-                '<div class="afp-picker" data-attachment-id="%d">%s<span class="afp-picker__inputs">%s%s%s</span><span class="afp-picker__status" role="status"></span></div>',
+                '<div class="afp-picker" data-attachment-id="%d" data-saving="%s" data-saved="%s" data-failed="%s">%s<span class="afp-picker__inputs">%s%s%s</span><span class="afp-picker__status" role="status"></span></div>',
                 $post->ID,
+                esc_attr__('Saving focal point …', 'auto-focal-point'),
+                esc_attr__('Focal point saved.', 'auto-focal-point'),
+                esc_attr__('The focal point could not be saved. Please try again.', 'auto-focal-point'),
                 $image,
                 $inputs,
                 $detect,
@@ -153,7 +156,7 @@ final class FocalPointField
     public static function enqueue(): void
     {
         wp_enqueue_style('auto-focal-point-picker', \AUTO_FOCAL_POINT_URL.'assets/css/picker.css', [], \AUTO_FOCAL_POINT_VERSION);
-        wp_enqueue_script('auto-focal-point-picker', \AUTO_FOCAL_POINT_URL.'assets/js/picker.js', [], \AUTO_FOCAL_POINT_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
+        wp_enqueue_script('auto-focal-point-picker', \AUTO_FOCAL_POINT_URL.'assets/js/picker.js', ['jquery'], \AUTO_FOCAL_POINT_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
     }
 
     public static function enqueueOnEditScreen(string $hook): void

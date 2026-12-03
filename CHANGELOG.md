@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The media modal shows "Saving focal point …" from the first change and "Focal point saved." (or a failure) once its `save-attachment-compat` request returns; the strings ride on the picker as `data-*` attributes, since `window.afpPicker` exists on the edit screen only. Blocks in the editor that show that image get a semi-transparent overlay from the same moment until the refetched attachment carries the new point (`afp:saving` event from the picker, cleared after the refetch or after 15 s).
 - A point saved in the media modal shows in the open block editor at once. The modal saves over admin-ajax (`save-attachment-compat`), past `core-data`, so the editor kept the old attachment until a reload; `editor-preview.js` now invalidates the cached attachment after that request and the blocks fetch it again.
 
 ## 0.3.2

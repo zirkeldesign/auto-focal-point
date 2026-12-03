@@ -81,6 +81,10 @@
 	const settled = new WeakSet();
 
 	const commitLater = (picker) => {
+		// The modal shows nothing while it waits, saves and recrops; the status line does.
+		setStatus(picker, picker.dataset.saving);
+		// The block editor dims the blocks that show this image until it has the new point.
+		document.dispatchEvent(new CustomEvent('afp:saving', { detail: { id: Number(picker.dataset.attachmentId) } }));
 		clearTimeout(timers.get(picker));
 		timers.set(
 			picker,
@@ -97,6 +101,19 @@
 			}, SETTLE_MS),
 		);
 	};
+
+	// The modal re-renders the field once its save returns, so the result goes on the new one.
+	window.jQuery?.(document).ajaxComplete((event, xhr, settings) => {
+		const params = new URLSearchParams(typeof settings?.data === 'string' ? settings.data : '');
+
+		if (params.get('action') !== 'save-attachment-compat' || !params.has(`attachments[${params.get('id')}][afp_x]`)) {
+			return;
+		}
+
+		document.querySelectorAll(`.afp-picker[data-attachment-id="${Number(params.get('id'))}"]`).forEach((picker) => {
+			setStatus(picker, xhr.responseJSON?.success ? picker.dataset.saved : picker.dataset.failed);
+		});
+	});
 
 	document.addEventListener(
 		'change',

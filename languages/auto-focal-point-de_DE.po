@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: zirkel.design <hello@zirkel.design>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-03T10:52:56+00:00\n"
+"PO-Revision-Date: 2026-12-03T13:43:31+00:00\n"
 "POT-Creation-Date: 2026-12-02T18:05:41+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: Auto Focal Point 0.1.0\n"
@@ -58,18 +58,24 @@ msgstr "Automatisch erkennen"
 msgid "Focal point"
 msgstr "Fokuspunkt"
 
-#: src/Admin/FocalPointField.php:89
-msgid "Click or drag on the part of the image that must stay in frame, or let \"Detect automatically\" suggest a point. Leave both values empty to crop from the centre."
-msgstr "Klicke auf den Teil des Bildes, der im Ausschnitt bleiben muss, zieh den Punkt dorthin oder lass ihn mit „Automatisch erkennen“ vorschlagen. Lass beide Werte leer, um von der Mitte aus zuzuschneiden."
-
-#: src/Admin/FocalPointField.php:173
+#: src/Admin/FocalPointField.php:84
+#: src/Admin/FocalPointField.php:176
 msgid "Saving focal point …"
 msgstr "Fokuspunkt wird gespeichert …"
 
-#: src/Admin/FocalPointField.php:174
+#: src/Admin/FocalPointField.php:85
+#: src/Admin/FocalPointField.php:177
 msgid "Focal point saved."
 msgstr "Fokuspunkt gespeichert."
 
-#: src/Admin/FocalPointField.php:175
+#: src/Admin/FocalPointField.php:86
+msgid "The focal point could not be saved. Please try again."
+msgstr "Der Fokuspunkt konnte nicht gespeichert werden. Bitte versuche es erneut."
+
+#: src/Admin/FocalPointField.php:92
+msgid "Click or drag on the part of the image that must stay in frame, or let \"Detect automatically\" suggest a point. Leave both values empty to crop from the centre."
+msgstr "Klicke auf den Teil des Bildes, der im Ausschnitt bleiben muss, zieh den Punkt dorthin oder lass ihn mit „Automatisch erkennen“ vorschlagen. Lass beide Werte leer, um von der Mitte aus zuzuschneiden."
+
+#: src/Admin/FocalPointField.php:178
 msgid "The focal point could not be saved. It will be saved with \"Update\"."
 msgstr "Der Fokuspunkt konnte nicht gespeichert werden. Er wird mit „Aktualisieren“ gespeichert."

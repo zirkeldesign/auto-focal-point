@@ -31,9 +31,36 @@
 		return null;
 	};
 
+	// Attachments whose point is being saved in the media modal, until the editor has the new one.
+	const pending = new Set();
+	const listeners = new Set();
+	const notify = () => listeners.forEach((listener) => listener());
+	const subscribe = (listener) => {
+		listeners.add(listener);
+
+		return () => listeners.delete(listener);
+	};
+	const settle = (id) => {
+		pending.delete(id);
+		notify();
+	};
+
+	document.addEventListener('afp:saving', (event) => {
+		const id = Number(event.detail?.id);
+
+		if (!id) {
+			return;
+		}
+
+		pending.add(id);
+		notify();
+		// Input the modal refuses to save never reaches ajaxComplete.
+		setTimeout(() => settle(id), 15000);
+	});
+
 	const withFocalPointPreview = compose.createHigherOrderComponent(
 		(BlockEdit) => (props) => {
-			const position = data.useSelect(
+			const shown = data.useSelect(
 				(select) => {
 					const featuredId = select('core/editor')?.getEditedPostAttribute?.('featured_media');
 					const found = target(props.name, props.attributes, featuredId);
@@ -45,30 +72,38 @@
 					const point = select('core').getMedia(found.id)?.meta?.[META_KEY];
 
 					if (typeof point?.x !== 'number' || typeof point?.y !== 'number') {
-						return null;
+						return { id: found.id, position: null };
 					}
 
-					return { point: { x: point.x, y: point.y }, selector: found.selector, css: `${Math.round(point.x * 1000) / 10}% ${Math.round(point.y * 1000) / 10}%` };
+					return { id: found.id, position: { point: { x: point.x, y: point.y }, selector: found.selector, css: `${Math.round(point.x * 1000) / 10}% ${Math.round(point.y * 1000) / 10}%` } };
 				},
 				[props.name, props.attributes],
 			);
 
-			if (!position) {
-				return element.createElement(BlockEdit, props);
+			const busy = element.useSyncExternalStore(subscribe, () => Boolean(shown?.id && pending.has(shown.id)));
+			const position = shown?.position;
+			const rules = [];
+
+			if (busy) {
+				rules.push(`#block-${props.clientId} { position: relative; } #block-${props.clientId}::after { content: ""; position: absolute; inset: 0; z-index: 20; background: rgb(255 255 255 / 0.6); cursor: progress; }`);
 			}
 
 			// Cover and Media & Text get the point as a prop only, so their preview and their
 			// "Focal point" control show it; the store and the saved block stay without one.
-			if (props.name !== 'core/image') {
-				return element.createElement(BlockEdit, { ...props, attributes: { ...props.attributes, focalPoint: position.point } });
+			const edit = position && props.name !== 'core/image'
+				? element.createElement(BlockEdit, { ...props, attributes: { ...props.attributes, focalPoint: position.point } })
+				: element.createElement(BlockEdit, props);
+
+			if (position && props.name === 'core/image') {
+				// The block's own preview writes an inline 50% 50% for some layouts, hence !important.
+				rules.push(`#block-${props.clientId} ${position.selector} { object-position: ${position.css} !important; background-position: ${position.css} !important; }`);
 			}
 
-			const edit = element.createElement(BlockEdit, props);
+			if (!rules.length) {
+				return edit;
+			}
 
-			// The block's own preview writes an inline 50% 50% for some layouts, hence !important.
-			const rule = `#block-${props.clientId} ${position.selector} { object-position: ${position.css} !important; background-position: ${position.css} !important; }`;
-
-			return element.createElement(element.Fragment, null, edit, element.createElement('style', null, rule));
+			return element.createElement(element.Fragment, null, edit, element.createElement('style', null, rules.join(' ')));
 		},
 		'withFocalPointPreview',
 	);
@@ -92,5 +127,6 @@
 
 		data.dispatch('core').invalidateResolution('getMedia', [id]);
 		data.dispatch('core').invalidateResolution('getEntityRecord', ['postType', 'attachment', id]);
+		data.resolveSelect('core').getMedia(id).finally(() => settle(id));
 	});
 })(window.wp);
