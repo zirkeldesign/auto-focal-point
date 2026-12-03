@@ -16,7 +16,16 @@
 		x: picker.querySelector('.afp-picker__x'),
 		y: picker.querySelector('.afp-picker__y'),
 		status: picker.querySelector('.afp-picker__status'),
+		source: picker.querySelector('.afp-picker__source'),
 	});
+
+	const setSource = (picker, value) => {
+		const { source } = parts(picker);
+
+		if (source) {
+			source.value = value;
+		}
+	};
 
 	const moveMarker = (picker) => {
 		const { marker, x, y } = parts(picker);
@@ -48,7 +57,7 @@
 		}
 
 		const clamp = (value) => Math.min(1, Math.max(0, Number(value) / 100));
-		const point = empty ? null : { x: clamp(x), y: clamp(y), source: 'manual' };
+		const point = empty ? null : { x: clamp(x), y: clamp(y), source: parts(picker).source?.value || 'manual' };
 
 		setStatus(picker, config.i18n.saving);
 
@@ -126,6 +135,7 @@
 		image.setPointerCapture(event.pointerId);
 		picker.classList.add('is-dragging');
 		setStatus(picker, '');
+		setSource(picker, 'manual');
 		setFromPointer(picker, image, event);
 
 		const move = (moveEvent) => setFromPointer(picker, image, moveEvent);
@@ -153,6 +163,139 @@
 		if (picker) {
 			moveMarker(picker);
 			setStatus(picker, '');
+			setSource(picker, 'manual');
 		}
+	});
+
+	/*
+	 * Detection without a model: the most distinct colours (Lab distance to the
+	 * image mean), skin tones weighted up, pulled towards the upper third. The
+	 * weighted centre of the top fifth of pixels is the point, so two subjects
+	 * give a point between them. Any point already set is ignored.
+	 */
+	const lab = (r, g, b) => {
+		const lin = (c) => ((c /= 255) > 0.04045 ? ((c + 0.055) / 1.055) ** 2.4 : c / 12.92);
+		const [R, G, B] = [lin(r), lin(g), lin(b)];
+		const f = (v) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116);
+		const X = f((R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047);
+		const Y = f(R * 0.2126 + G * 0.7152 + B * 0.0722);
+		const Z = f((R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883);
+
+		return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+	};
+
+	const detect = (data, w, h) => {
+		const n = w * h;
+		const L = new Float32Array(n * 3);
+		const mean = [0, 0, 0];
+
+		for (let i = 0; i < n; i++) {
+			const v = lab(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+			L.set(v, i * 3);
+			mean[0] += v[0] / n;
+			mean[1] += v[1] / n;
+			mean[2] += v[2] / n;
+		}
+
+		const score = new Float32Array(n);
+
+		for (let y = 0; y < h; y++) {
+			for (let x = 0; x < w; x++) {
+				const sum = [0, 0, 0];
+				let count = 0;
+
+				// 3x3 box blur, so single noisy pixels do not count.
+				for (let j = -1; j <= 1; j++) {
+					for (let i = -1; i <= 1; i++) {
+						const xx = x + i;
+						const yy = y + j;
+
+						if (xx < 0 || yy < 0 || xx >= w || yy >= h) {
+							continue;
+						}
+
+						const o = (yy * w + xx) * 3;
+						sum[0] += L[o];
+						sum[1] += L[o + 1];
+						sum[2] += L[o + 2];
+						count++;
+					}
+				}
+
+				const i = y * w + x;
+				const [r, g, b] = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
+				const length = Math.hypot(r, g, b) || 1;
+				const luma = (r + g + b) / 3;
+				const skin = luma < 40 || luma > 245 ? 0 : Math.max(0, 1 - Math.hypot(r / length - 0.78, g / length - 0.57, b / length - 0.44) / 0.15);
+				const contrast = Math.hypot(sum[0] / count - mean[0], sum[1] / count - mean[1], sum[2] / count - mean[2]);
+				const dx = x / w - 0.5;
+				const dy = y / h - 0.33;
+
+				score[i] = (contrast + 80 * skin) * Math.max(0, 1 - 2 * (dx * dx + dy * dy));
+			}
+		}
+
+		const threshold = Float32Array.from(score).sort()[Math.floor(n * 0.8)];
+		let total = 0;
+		let sx = 0;
+		let sy = 0;
+
+		for (let i = 0; i < n; i++) {
+			if (score[i] >= threshold && score[i] > 0) {
+				total += score[i];
+				sx += score[i] * ((i % w) + 0.5);
+				sy += score[i] * (Math.floor(i / w) + 0.5);
+			}
+		}
+
+		return total > 0 ? { x: sx / total / w, y: sy / total / h } : null;
+	};
+
+	document.addEventListener('click', (event) => {
+		const button = event.target.closest?.('.afp-picker__detect');
+		const picker = button?.closest('.afp-picker');
+		const image = picker?.querySelector('.afp-picker__frame img');
+
+		if (!image) {
+			return;
+		}
+
+		event.preventDefault();
+
+		let point = null;
+
+		if (!image.naturalWidth) {
+			setStatus(picker, button.dataset.failed);
+
+			return;
+		}
+
+		try {
+			const w = 160;
+			const h = Math.max(1, Math.round((w * image.naturalHeight) / image.naturalWidth));
+			const canvas = document.createElement('canvas');
+			canvas.width = w;
+			canvas.height = h;
+
+			const context = canvas.getContext('2d', { willReadFrequently: true });
+			context.drawImage(image, 0, 0, w, h);
+			point = detect(context.getImageData(0, 0, w, h).data, w, h);
+		} catch {
+			// An image from another host taints the canvas; reading it throws.
+		}
+
+		if (!point) {
+			setStatus(picker, button.dataset.failed);
+
+			return;
+		}
+
+		const { x, y } = parts(picker);
+		x.value = percent(point.x);
+		y.value = percent(point.y);
+		setSource(picker, 'detected');
+		moveMarker(picker);
+		setStatus(picker, '');
+		commitLater(picker);
 	});
 })();

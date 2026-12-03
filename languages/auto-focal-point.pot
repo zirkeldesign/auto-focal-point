@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-03T10:47:16+00:00\n"
+"POT-Creation-Date: 2026-12-03T10:52:56+00:00\n"
 "Project-Id-Version: Auto Focal Point 0.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/auto-focal-point\n"
 "X-Domain: auto-focal-point\n"
@@ -39,30 +39,38 @@ msgstr ""
 msgid "https://zirkel.design"
 msgstr ""
 
-#: src/Admin/FocalPointField.php:47
+#: src/Admin/FocalPointField.php:48
 msgid "Horizontal (%)"
 msgstr ""
 
-#: src/Admin/FocalPointField.php:47
+#: src/Admin/FocalPointField.php:48
 msgid "Vertical (%)"
 msgstr ""
 
-#: src/Admin/FocalPointField.php:66
+#: src/Admin/FocalPointField.php:68
+msgid "No focal point could be detected in this image."
+msgstr ""
+
+#: src/Admin/FocalPointField.php:69
+msgid "Detect automatically"
+msgstr ""
+
+#: src/Admin/FocalPointField.php:79
 msgid "Focal point"
 msgstr ""
 
-#: src/Admin/FocalPointField.php:74
-msgid "Click or drag on the part of the image that must stay in frame. Leave both values empty to crop from the centre."
+#: src/Admin/FocalPointField.php:89
+msgid "Click or drag on the part of the image that must stay in frame, or let \"Detect automatically\" suggest a point. Leave both values empty to crop from the centre."
 msgstr ""
 
-#: src/Admin/FocalPointField.php:154
+#: src/Admin/FocalPointField.php:173
 msgid "Saving focal point …"
 msgstr ""
 
-#: src/Admin/FocalPointField.php:155
+#: src/Admin/FocalPointField.php:174
 msgid "Focal point saved."
 msgstr ""
 
-#: src/Admin/FocalPointField.php:156
+#: src/Admin/FocalPointField.php:175
 msgid "The focal point could not be saved. It will be saved with \"Update\"."
 msgstr ""
