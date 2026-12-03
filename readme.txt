@@ -35,7 +35,7 @@ WordPress crops thumbnails from the centre of an image, and themes cut images to
 == Installation ==
 
 1. Install and activate the plugin.
-2. Moving from Theia Smart Thumbnails? Run `wp auto-focal-point import-theia`, then `wp media regenerate` to crop your thumbnails again.
+2. Moving from another focal point plugin? Run its import command (see the FAQ), then `wp media regenerate` to crop your thumbnails again.
 
 == Frequently Asked Questions ==
 
@@ -47,9 +47,15 @@ Only when they are generated again. Run `wp media regenerate` or a thumbnail reg
 
 Everything that outputs images through WordPress's own image functions: the block editor (Image, Gallery, Cover, Media & Text, Featured Image, Query Loop), Elementor's Image and Image Box widgets and its section and container backgrounds, WPBakery's Single Image and Gallery, and most themes. Not yet covered are images a builder prints without WordPress's image functions, such as Elementor's Image Carousel and Pro Gallery, images in a custom size typed into Elementor or WPBakery, and WPBakery row backgrounds.
 
-= Can I move from Theia Smart Thumbnails? =
+= Can I move from another focal point plugin? =
 
-Yes. `wp auto-focal-point import-theia` copies the focal points Theia stored. Theia's own data is left in place, so you can switch back. Use `--dry-run` to see how many points would be imported, and `--overwrite` to replace points that are already set.
+Yes, from three of them, with WP-CLI:
+
+* Theia Smart Thumbnails: `wp auto-focal-point import-theia`
+* Media Focus Point: `wp auto-focal-point import-media-focus-point`
+* WP SmartCrop: `wp auto-focal-point import-smartcrop` (only images with SmartCrop switched on)
+
+The other plugin's data is left in place, so you can switch back. Use `--dry-run` to see how many points would be imported, and `--overwrite` to replace points that are already set.
 
 = How good is "Detect automatically"? =
 
@@ -73,6 +79,9 @@ Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post
 2. One photo, two crops: without a focal point WordPress crops from the centre, with one the subject stays in frame, in generated image sizes and in CSS object-fit alike.
 
 == Changelog ==
+
+= Unreleased =
+* Added: Import focal points from Media Focus Point and WP SmartCrop with WP-CLI.
 
 = 0.2.0 =
 * Added: Drag the focal point on the preview; the marker shrinks while dragging so you can see the spot underneath.

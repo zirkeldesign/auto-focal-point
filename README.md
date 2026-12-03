@@ -5,7 +5,7 @@ WordPress plugin that stores one focal point per image and uses it wherever the 
 ## Use
 
 - Focal point meta: `_auto_focal_point` on the attachment, `{x, y, source}` with x and y as fractions (0 = left/top). Registered with `show_in_rest`, writable by anyone who can edit the attachment.
-- Import from Theia: `wp auto-focal-point import-theia [--dry-run] [--overwrite]`, then `wp media regenerate`.
+- Import from Theia Smart Thumbnails, Media Focus Point or WP SmartCrop: `wp auto-focal-point import-theia|import-media-focus-point|import-smartcrop [--dry-run] [--overwrite]`, then `wp media regenerate`.
 
 ## Know before you touch it
 

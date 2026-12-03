@@ -8,6 +8,8 @@
 use Elementor\Core\Files\CSS\Post;
 use Elementor\Plugin;
 use ZirkelDesign\AutoFocalPoint\Admin\FocalPointField;
+use ZirkelDesign\AutoFocalPoint\Cli\ImportMediaFocusPointCommand;
+use ZirkelDesign\AutoFocalPoint\Cli\ImportSmartCropCommand;
 use ZirkelDesign\AutoFocalPoint\Cli\ImportTheiaCommand;
 use ZirkelDesign\AutoFocalPoint\Crop\CacheBust;
 use ZirkelDesign\AutoFocalPoint\Editor\Elementor;
@@ -166,6 +168,25 @@ ob_start();
 (new ImportTheiaCommand)([], []);
 ob_end_clean();
 $check('a serialized object in Theia\'s field is refused, not instantiated', FocalPointStore::get($evil) === null);
+
+echo 'Media Focus Point and WP SmartCrop import'.PHP_EOL;
+$mfp = $upload('mfp.jpg');
+update_post_meta($mfp, ImportMediaFocusPointCommand::META_KEY, '30% 70%');
+$smartOn = $upload('smartcrop-on.jpg');
+update_post_meta($smartOn, ImportSmartCropCommand::META_KEY, ['left' => '25.00', 'top' => '40.00']);
+update_post_meta($smartOn, ImportSmartCropCommand::ENABLED_META_KEY, 1);
+$smartOff = $upload('smartcrop-off.jpg');
+update_post_meta($smartOff, ImportSmartCropCommand::META_KEY, ['left' => '25.00', 'top' => '40.00']);
+update_post_meta($smartOff, ImportSmartCropCommand::ENABLED_META_KEY, 0);
+ob_start();
+(new ImportMediaFocusPointCommand)([], []);
+(new ImportSmartCropCommand)([], []);
+ob_end_clean();
+$point = FocalPointStore::get($mfp);
+$check('Media Focus Point "30% 70%" becomes 0.3 / 0.7', $point !== null && abs($point->x - 0.3) < 1e-9 && abs($point->y - 0.7) < 1e-9);
+$point = FocalPointStore::get($smartOn);
+$check('WP SmartCrop point is imported where SmartCrop is on', $point !== null && abs($point->x - 0.25) < 1e-9 && abs($point->y - 0.4) < 1e-9);
+$check('and skipped where it is off', FocalPointStore::get($smartOff) === null);
 
 echo 'Robustness'.PHP_EOL;
 $fatal = null;

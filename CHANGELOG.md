@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `wp auto-focal-point import-media-focus-point` reads `bg_pos_desktop` ("60% 20%"), `wp auto-focal-point import-smartcrop` reads `_wpsmartcrop_image_focus` (`left`/`top` in percent) for images with `_wpsmartcrop_enabled` = 1. The shared loop moved to `Cli/ImportCommand`; each command keeps its own help text.
+
 ## 0.2.0
 
 - The picker follows the pointer: press on the preview, drag, release. The marker shrinks to 60 % while dragging, and the point is saved on release, after the same settle delay as before. Touch drags move the point instead of scrolling (`touch-action: none`).

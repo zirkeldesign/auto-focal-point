@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace ZirkelDesign\AutoFocalPoint\Cli;
 
-use WP_CLI;
 use ZirkelDesign\AutoFocalPoint\FocalPoint;
-use ZirkelDesign\AutoFocalPoint\FocalPointStore;
 
 /**
  * Copies focal points set with Theia Smart Thumbnails.
  */
-final class ImportTheiaCommand
+final class ImportTheiaCommand extends ImportCommand
 {
     public const THEIA_META_KEY = 'theiaSmartThumbnails_position';
 
@@ -40,51 +38,7 @@ final class ImportTheiaCommand
      */
     public function __invoke(array $args, array $assocArgs): void
     {
-        global $wpdb;
-
-        $overwrite = (bool) WP_CLI\Utils\get_flag_value($assocArgs, 'overwrite', false);
-        $dryRun = (bool) WP_CLI\Utils\get_flag_value($assocArgs, 'dry-run', false);
-
-        /** @var array<int, object{post_id: string, meta_value: string}> $rows */
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off CLI migration that reads every Theia row in a single query; caching would not be reused.
-        $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT m.post_id, m.meta_value FROM {$wpdb->postmeta} m
-             JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_type = 'attachment'
-             WHERE m.meta_key = %s",
-            self::THEIA_META_KEY,
-        ));
-
-        $imported = 0;
-        $skipped = 0;
-        $invalid = 0;
-
-        foreach ($rows as $row) {
-            $attachmentId = (int) $row->post_id;
-            // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- maybe_unserialize() would build objects; allowed_classes=false cannot.
-            $point = self::fromTheia(is_serialized($row->meta_value) ? unserialize($row->meta_value, ['allowed_classes' => false]) : $row->meta_value);
-
-            if ($point === null) {
-                $invalid++;
-                WP_CLI::debug("Attachment {$attachmentId}: unreadable Theia value, skipped.", 'auto-focal-point');
-
-                continue;
-            }
-
-            if (! $overwrite && FocalPointStore::get($attachmentId) !== null) {
-                $skipped++;
-
-                continue;
-            }
-
-            if (! $dryRun) {
-                FocalPointStore::set($attachmentId, $point);
-            }
-
-            $imported++;
-        }
-
-        $verb = $dryRun ? 'Would import' : 'Imported';
-        WP_CLI::success("{$verb} {$imported} focal points; {$skipped} already set, {$invalid} unreadable.");
+        $this->run($assocArgs);
     }
 
     /**
@@ -97,5 +51,20 @@ final class ImportTheiaCommand
         }
 
         return new FocalPoint((float) $value[0], (float) $value[1], FocalPoint::SOURCE_IMPORTED);
+    }
+
+    protected function metaKey(): string
+    {
+        return self::THEIA_META_KEY;
+    }
+
+    protected function point(mixed $value, int $attachmentId): ?FocalPoint
+    {
+        return self::fromTheia($value);
+    }
+
+    protected function pluginName(): string
+    {
+        return 'Theia Smart Thumbnails';
     }
 }

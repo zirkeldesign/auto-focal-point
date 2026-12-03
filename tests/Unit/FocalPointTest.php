@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use ZirkelDesign\AutoFocalPoint\Cli\ImportMediaFocusPointCommand;
+use ZirkelDesign\AutoFocalPoint\Cli\ImportSmartCropCommand;
 use ZirkelDesign\AutoFocalPoint\Cli\ImportTheiaCommand;
 use ZirkelDesign\AutoFocalPoint\FocalPoint;
 
@@ -66,4 +68,37 @@ it('skips unreadable Theia values', function (mixed $value) {
     'string' => ['a:2:{i:0;d:0.5;}'],
     'one value' => [[0.5]],
     'not numeric' => [['x', 'y']],
+]);
+
+it('reads Media Focus Point positions, x first', function () {
+    $point = ImportMediaFocusPointCommand::fromMediaFocusPoint('60.5% 20%');
+
+    expect($point?->x)->toBe(0.605)
+        ->and($point?->y)->toBe(0.2)
+        ->and($point?->source)->toBe(FocalPoint::SOURCE_IMPORTED);
+});
+
+it('skips unusable Media Focus Point values', function (mixed $value) {
+    expect(ImportMediaFocusPointCommand::fromMediaFocusPoint($value))->toBeNull();
+})->with([
+    'keywords' => ['left top'],
+    'pixels' => ['10px 20px'],
+    'one value' => ['50%'],
+    'not a string' => [[50, 50]],
+]);
+
+it('reads WP SmartCrop points in percent when SmartCrop is on', function () {
+    $point = ImportSmartCropCommand::fromSmartCrop(['left' => '60.00', 'top' => '20.00'], '1');
+
+    expect($point?->x)->toBe(0.6)
+        ->and($point?->y)->toBe(0.2)
+        ->and($point?->source)->toBe(FocalPoint::SOURCE_IMPORTED);
+});
+
+it('skips WP SmartCrop points that are off or unusable', function (mixed $value, mixed $enabled) {
+    expect(ImportSmartCropCommand::fromSmartCrop($value, $enabled))->toBeNull();
+})->with([
+    'switched off' => [['left' => 60, 'top' => 20], ''],
+    'cleared' => [false, '1'],
+    'one value' => [['left' => 60], '1'],
 ]);
