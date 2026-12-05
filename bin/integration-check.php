@@ -31,7 +31,7 @@ $check = static function (string $what, bool $ok) use (&$failures): void {
 // Every notice, warning or deprecation raised from the plugin's own files fails the run.
 $pluginErrors = [];
 set_error_handler(static function (int $level, string $message, string $file, int $line) use (&$pluginErrors): bool {
-    if (str_contains($file, '/auto-focal-point/')) {
+    if (str_contains($file, '/zirkel-image-focus/')) {
         $pluginErrors[] = "{$message} in {$file}:{$line}";
     }
 

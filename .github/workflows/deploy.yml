@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      SLUG: auto-focal-point
+      SLUG: zirkel-image-focus
 
     steps:
       - uses: actions/checkout@v4

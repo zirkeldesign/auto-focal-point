@@ -1,15 +1,15 @@
 <?php
 
 /**
- * Plugin Name:       Auto Focal Point
- * Plugin URI:        https://github.com/zirkeldesign/auto-focal-point
+ * Plugin Name:       Zirkel Image Focus
+ * Plugin URI:        https://github.com/zirkeldesign/zirkel-image-focus
  * Description:       Set a focal point per image so every crop keeps the subject in frame, in generated thumbnails and in CSS object-fit images alike.
  * Version:           0.3.3
  * Author:            zirkel.design
  * Author URI:        https://zirkel.design
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       auto-focal-point
+ * Text Domain:       zirkel-image-focus
  * Domain Path:       /languages
  * Requires PHP:      8.3
  * Requires at least: 6.6
@@ -33,7 +33,7 @@ require_once AUTO_FOCAL_POINT_DIR.'functions.php';
 
 /*
  * load_plugin_textdomain() is intentionally not called: WordPress 4.6+ loads
- * `auto-focal-point-{locale}.mo` from /languages/ by itself.
+ * `zirkel-image-focus-{locale}.mo` from /languages/ by itself.
  */
 add_action('plugins_loaded', static function (): void {
     Plugin::boot();

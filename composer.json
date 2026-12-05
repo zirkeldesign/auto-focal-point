@@ -1,5 +1,5 @@
 {
-  "name": "zirkeldesign/auto-focal-point",
+  "name": "zirkeldesign/zirkel-image-focus",
   "description": "Set a focal point per image so every crop keeps the subject in frame, in generated thumbnails and in CSS object-fit images alike.",
   "license": "GPL-2.0-or-later",
   "type": "wordpress-plugin",
@@ -22,10 +22,10 @@
       "homepage": "https://zirkel.design"
     }
   ],
-  "homepage": "https://github.com/zirkeldesign/auto-focal-point",
+  "homepage": "https://github.com/zirkeldesign/zirkel-image-focus",
   "support": {
-    "issues": "https://github.com/zirkeldesign/auto-focal-point/issues",
-    "source": "https://github.com/zirkeldesign/auto-focal-point"
+    "issues": "https://github.com/zirkeldesign/zirkel-image-focus/issues",
+    "source": "https://github.com/zirkeldesign/zirkel-image-focus"
   },
   "require": {
     "php": "^8.3"
@@ -67,16 +67,16 @@
     "pcp": "bash bin/plugin-check.sh",
     "integration": "bash bin/integration-check.sh",
     "translate": [
-      "php -d error_reporting=22527 $(which wp) i18n make-pot . languages/auto-focal-point.pot --slug=auto-focal-point --domain=auto-focal-point --include='auto-focal-point.php,src,assets/js' --exclude='node_modules,vendor,tests,bin,dist'",
-      "for file in languages/*.po; do wp i18n update-po languages/auto-focal-point.pot \"$file\"; done",
+      "php -d error_reporting=22527 $(which wp) i18n make-pot . languages/zirkel-image-focus.pot --slug=zirkel-image-focus --domain=zirkel-image-focus --include='zirkel-image-focus.php,src,assets/js' --exclude='node_modules,vendor,tests,bin,dist'",
+      "for file in languages/*.po; do wp i18n update-po languages/zirkel-image-focus.pot \"$file\"; done",
       "wp i18n make-mo languages languages"
     ],
     "dist": [
       "@php -r \"echo '🔨 Building distribution archive...\\n';\"",
       "mkdir -p dist",
       "@php get-version.php > .version",
-      "wp dist-archive . dist/auto-focal-point-$(cat .version).zip --plugin-dirname=auto-focal-point",
-      "@php -r \"echo '✅ Distribution archive created: dist/auto-focal-point-' . trim(file_get_contents('.version')) . '.zip\\n'; unlink('.version');\""
+      "wp dist-archive . dist/zirkel-image-focus-$(cat .version).zip --plugin-dirname=zirkel-image-focus",
+      "@php -r \"echo '✅ Distribution archive created: dist/zirkel-image-focus-' . trim(file_get_contents('.version')) . '.zip\\n'; unlink('.version');\""
     ]
   }
 }

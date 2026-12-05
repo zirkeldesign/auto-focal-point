@@ -1,11 +1,11 @@
-# Auto Focal Point
+# Zirkel Image Focus
 
 WordPress plugin that stores one focal point per image and uses it wherever the image is cropped: in hard-cropped thumbnails when they are generated, and as an inline `object-position` for `object-fit: cover`. No frontend JavaScript. Meant to replace Theia Smart Thumbnails on our sites, and to be published on wordpress.org.
 
 ## Use
 
 - Focal point meta: `_auto_focal_point` on the attachment, `{x, y, source}` with x and y as fractions (0 = left/top). Registered with `show_in_rest`, writable by anyone who can edit the attachment.
-- Import from Theia Smart Thumbnails, Media Focus Point or WP SmartCrop: `wp auto-focal-point import [--from=theia,media-focus-point,smartcrop] [--dry-run] [--overwrite]`, then `wp media regenerate`.
+- Import from Theia Smart Thumbnails, Media Focus Point or WP SmartCrop: `wp zirkel-image-focus import [--from=theia,media-focus-point,smartcrop] [--dry-run] [--overwrite]`, then `wp media regenerate`.
 
 ## Know before you touch it
 

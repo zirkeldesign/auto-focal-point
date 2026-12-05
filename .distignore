@@ -28,3 +28,7 @@ dist/*.zip
 .wordpress-org/
 /vendor/
 composer.json
+
+# Translations come from translate.wordpress.org; the Composer install keeps its own copy
+languages/*.po
+languages/*.mo

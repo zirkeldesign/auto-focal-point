@@ -35,7 +35,7 @@ final class CoreBlocks
     public static function enqueueEditorPreview(): void
     {
         wp_enqueue_script(
-            'auto-focal-point-editor-preview',
+            'zirkel-image-focus-editor-preview',
             \AUTO_FOCAL_POINT_URL.'assets/js/editor-preview.js',
             ['wp-hooks', 'wp-compose', 'wp-data', 'wp-element', 'wp-core-data'],
             \AUTO_FOCAL_POINT_VERSION,
