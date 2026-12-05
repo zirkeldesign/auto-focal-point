@@ -1,4 +1,4 @@
-=== Auto Focal Point ===
+=== Zirkel Image Focus ===
 Contributors: zirkeldesign, d.sturm
 Tags: focal point, thumbnails, crop, images, object-fit
 Requires at least: 6.6
@@ -12,7 +12,7 @@ Set a focal point per image so every crop keeps the subject in frame, in generat
 
 == Description ==
 
-WordPress crops thumbnails from the centre of an image, and themes cut images to fit with CSS from the centre too. Faces at the edge of a photo end up cut off. **Auto Focal Point** stores one focal point per image and uses it everywhere the image is cropped.
+WordPress crops thumbnails from the centre of an image, and themes cut images to fit with CSS from the centre too. Faces at the edge of a photo end up cut off. **Zirkel Image Focus** stores one focal point per image and uses it everywhere the image is cropped.
 
 = Built differently =
 
@@ -35,7 +35,7 @@ WordPress crops thumbnails from the centre of an image, and themes cut images to
 == Installation ==
 
 1. Install and activate the plugin.
-2. Moving from another focal point plugin? Run `wp auto-focal-point import`, then `wp media regenerate` to crop your thumbnails again.
+2. Moving from another focal point plugin? Run `wp zirkel-image-focus import`, then `wp media regenerate` to crop your thumbnails again.
 
 == Frequently Asked Questions ==
 
@@ -49,7 +49,7 @@ Everything that outputs images through WordPress's own image functions: the bloc
 
 = Can I move from another focal point plugin? =
 
-Yes, from Theia Smart Thumbnails, Media Focus Point and WP SmartCrop. `wp auto-focal-point import` finds the points these plugins stored, even when the plugin is already deactivated, and copies them. To import from only some of them, name them: `--from=theia`, `--from=media-focus-point`, `--from=smartcrop`, or several separated by commas. From WP SmartCrop only images with SmartCrop switched on are imported.
+Yes, from Theia Smart Thumbnails, Media Focus Point and WP SmartCrop. `wp zirkel-image-focus import` finds the points these plugins stored, even when the plugin is already deactivated, and copies them. To import from only some of them, name them: `--from=theia`, `--from=media-focus-point`, `--from=smartcrop`, or several separated by commas. From WP SmartCrop only images with SmartCrop switched on are imported.
 
 The other plugin's data is left in place, so you can switch back. Use `--dry-run` to see how many points would be imported, and `--overwrite` to replace points that are already set.
 
@@ -63,11 +63,11 @@ Yes. `auto_focal_point_get_position( $attachment_id )` returns `[ x, y ]` as fra
 
 = Where do I report a security issue? =
 
-Please report security issues privately at https://github.com/zirkeldesign/auto-focal-point/security/advisories/new, not in the public forum.
+Please report security issues privately at https://github.com/zirkeldesign/zirkel-image-focus/security/advisories/new, not in the public forum.
 
 = Where do I report bugs or suggest features? =
 
-Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post in the support forum on WordPress.org.
+Open an issue at https://github.com/zirkeldesign/zirkel-image-focus/issues or post in the support forum on WordPress.org.
 
 == Screenshots ==
 
@@ -89,7 +89,7 @@ Open an issue at https://github.com/zirkeldesign/auto-focal-point/issues or post
 
 = 0.3.0 =
 * Added: Import focal points from Media Focus Point and WP SmartCrop.
-* Changed: One command, `wp auto-focal-point import`, finds and imports focal points from all supported plugins. It replaces `wp auto-focal-point import-theia`.
+* Changed: One command, `wp zirkel-image-focus import`, finds and imports focal points from all supported plugins. It replaces `wp zirkel-image-focus import-theia`.
 
 = 0.2.0 =
 * Added: Drag the focal point on the preview; the marker shrinks while dragging so you can see the spot underneath.

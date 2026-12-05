@@ -6,35 +6,35 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: zirkel.design <hello@zirkel.design>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-03T13:43:31+00:00\n"
+"PO-Revision-Date: 2026-12-05T10:16:28+00:00\n"
 "POT-Creation-Date: 2026-12-02T18:05:41+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Project-Id-Version: Auto Focal Point 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/zirkeldesign/auto-focal-point/issues\n"
-"X-Domain: auto-focal-point\n"
+"Project-Id-Version: Zirkel Image Focus 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/zirkeldesign/zirkel-image-focus/issues\n"
+"X-Domain: zirkel-image-focus\n"
 
 #. Plugin Name of the plugin
-#: auto-focal-point.php:4
-msgid "Auto Focal Point"
-msgstr "Auto Focal Point"
+#: zirkel-image-focus.php:4
+msgid "Zirkel Image Focus"
+msgstr "Zirkel Image Focus"
 
 #. Plugin URI of the plugin
-#: auto-focal-point.php:5
-msgid "https://github.com/zirkeldesign/auto-focal-point"
+#: zirkel-image-focus.php:5
+msgid "https://github.com/zirkeldesign/zirkel-image-focus"
 msgstr ""
 
 #. Description of the plugin
-#: auto-focal-point.php:6
+#: zirkel-image-focus.php:6
 msgid "Set a focal point per image so every crop keeps the subject in frame, in generated thumbnails and in CSS object-fit images alike."
 msgstr "Ein Fokuspunkt pro Bild, damit jeder Zuschnitt das Motiv im Bild behält, in erzeugten Vorschaubildern ebenso wie bei Bildern mit CSS object-fit."
 
 #. Author of the plugin
-#: auto-focal-point.php:8
+#: zirkel-image-focus.php:8
 msgid "zirkel.design"
 msgstr ""
 
 #. Author URI of the plugin
-#: auto-focal-point.php:9
+#: zirkel-image-focus.php:9
 msgid "https://zirkel.design"
 msgstr ""
 

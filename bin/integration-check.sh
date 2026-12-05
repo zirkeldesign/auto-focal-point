@@ -31,8 +31,8 @@ wp config set WP_DEBUG true --raw --path="$WPDIR" >/dev/null
 wp core install --path="$WPDIR" --url=http://localhost --title=AFP \
   --admin_user=admin --admin_password=admin --admin_email=a@b.test --skip-email >/dev/null
 
-ln -s "$PLUGIN_DIR" "$WPDIR/wp-content/plugins/auto-focal-point"
-wp plugin activate auto-focal-point --path="$WPDIR" >/dev/null
+ln -s "$PLUGIN_DIR" "$WPDIR/wp-content/plugins/zirkel-image-focus"
+wp plugin activate zirkel-image-focus --path="$WPDIR" >/dev/null
 wp plugin install elementor --activate --path="$WPDIR" >/dev/null 2>&1 || echo "⚠️  Elementor could not be installed; its checks are skipped."
 if wp plugin install wp-retina-2x --activate --path="$WPDIR" >/dev/null 2>&1; then
   wp option update wr2x_options '{"auto_generate":true,"module_retina_enabled":true,"retina_sizes":["thumbnail"]}' --format=json --path="$WPDIR" >/dev/null
@@ -44,9 +44,9 @@ echo "🔎 Running checks ..."
 wp eval-file "$PLUGIN_DIR/bin/integration-check.php" --path="$WPDIR" --user=admin 2>&1 | grep -v -E '^(Deprecated|PHP Deprecated)'
 
 echo "🔎 Checking the import command on the command line ..."
-if out=$(wp auto-focal-point import --from=nope --path="$WPDIR" 2>&1); then
+if out=$(wp zirkel-image-focus import --from=nope --path="$WPDIR" 2>&1); then
   echo "❌ import --from=nope should fail"; exit 1
 fi
 echo "$out" | grep -q 'Unknown plugin "nope"' || { echo "❌ import --from=nope: unexpected output: $out"; exit 1; }
-wp auto-focal-point import --dry-run --path="$WPDIR" 2>&1 | grep -q 'Would import' || { echo "❌ import --dry-run found nothing to report"; exit 1; }
+wp zirkel-image-focus import --dry-run --path="$WPDIR" 2>&1 | grep -q 'Would import' || { echo "❌ import --dry-run found nothing to report"; exit 1; }
 echo "✅ import command checks passed"

@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-SLUG="auto-focal-point"
+SLUG="zirkel-image-focus"
 PLUGIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PLUGIN_DIR"
 

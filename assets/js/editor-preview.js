@@ -126,7 +126,7 @@
 		'withFocalPointPreview',
 	);
 
-	hooks.addFilter('editor.BlockEdit', 'auto-focal-point/focal-point-preview', withFocalPointPreview);
+	hooks.addFilter('editor.BlockEdit', 'zirkel-image-focus/focal-point-preview', withFocalPointPreview);
 
 	// The media modal saves over admin-ajax, past core-data, so the editor kept the old point
 	// until a reload. Once the picker reports the newest point stored, drop the cached

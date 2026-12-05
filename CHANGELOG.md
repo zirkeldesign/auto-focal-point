@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Renamed to Zirkel Image Focus, slug and text domain `zirkel-image-focus`, after the WordPress.org review asked for a name further from other focal point plugins. The main file is now `zirkel-image-focus.php`, so a site that updates has to activate the plugin again. The WP-CLI command is `wp zirkel-image-focus import`. Stored data, meta keys, hooks, constants and `auto_focal_point_get_position()` keep their names, so existing points stay as they are.
+- The WordPress.org zip leaves out the `.po` and `.mo` files, since translate.wordpress.org delivers them; the Composer install still ships them.
+
 ## 0.3.3
 
 - The media modal shows "Saving focal point …" from the first change and "Focal point saved." (or a failure) once its `save-attachment-compat` request returns; the strings ride on the picker as `data-*` attributes, since `window.afpPicker` exists on the edit screen only. Blocks in the editor that show that image get a semi-transparent overlay from the same moment until the refetched attachment carries the new point (`afp:saving` event from the picker, cleared after the refetch or after 15 s).

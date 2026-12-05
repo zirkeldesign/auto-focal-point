@@ -3,7 +3,7 @@
 /**
  * Extract the plugin version from the main file header for build scripts.
  */
-$content = file_get_contents(__DIR__.'/auto-focal-point.php');
+$content = file_get_contents(__DIR__.'/zirkel-image-focus.php');
 if (preg_match('/Version:\s*([0-9.]+)/', $content, $matches)) {
     echo $matches[1];
 } else {

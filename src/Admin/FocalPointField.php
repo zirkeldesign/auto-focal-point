@@ -45,7 +45,7 @@ final class FocalPointField
 
         $inputs = '';
 
-        foreach (['x' => __('Horizontal (%)', 'auto-focal-point'), 'y' => __('Vertical (%)', 'auto-focal-point')] as $axis => $label) {
+        foreach (['x' => __('Horizontal (%)', 'zirkel-image-focus'), 'y' => __('Vertical (%)', 'zirkel-image-focus')] as $axis => $label) {
             $inputs .= sprintf(
                 '<label>%s <input type="number" class="small-text afp-picker__%s" name="%s[afp_%s]" value="%s" min="0" max="100" step="0.1" placeholder="50"></label> ',
                 esc_html($label),
@@ -65,8 +65,8 @@ final class FocalPointField
 
         $detect = $preview === false ? '' : sprintf(
             '<button type="button" class="button afp-picker__detect" data-failed="%s">%s</button>',
-            esc_attr__('No focal point could be detected in this image.', 'auto-focal-point'),
-            esc_html__('Detect automatically', 'auto-focal-point'),
+            esc_attr__('No focal point could be detected in this image.', 'zirkel-image-focus'),
+            esc_html__('Detect automatically', 'zirkel-image-focus'),
         );
 
         $source = sprintf(
@@ -76,20 +76,20 @@ final class FocalPointField
         );
 
         $fields['afp_focal_point'] = [
-            'label' => esc_html__('Focal point', 'auto-focal-point'),
+            'label' => esc_html__('Focal point', 'zirkel-image-focus'),
             'input' => 'html',
             'html' => sprintf(
                 '<div class="afp-picker" data-attachment-id="%d" data-saving="%s" data-saved="%s" data-failed="%s">%s<span class="afp-picker__inputs">%s%s%s</span><span class="afp-picker__status" role="status"></span></div>',
                 $post->ID,
-                esc_attr__('Saving focal point …', 'auto-focal-point'),
-                esc_attr__('Focal point saved.', 'auto-focal-point'),
-                esc_attr__('The focal point could not be saved. Please try again.', 'auto-focal-point'),
+                esc_attr__('Saving focal point …', 'zirkel-image-focus'),
+                esc_attr__('Focal point saved.', 'zirkel-image-focus'),
+                esc_attr__('The focal point could not be saved. Please try again.', 'zirkel-image-focus'),
                 $image,
                 $inputs,
                 $detect,
                 $source,
             ),
-            'helps' => esc_html__('Click or drag on the part of the image that must stay in frame, or let "Detect automatically" suggest a point. Leave both values empty to crop from the centre.', 'auto-focal-point'),
+            'helps' => esc_html__('Click or drag on the part of the image that must stay in frame, or let "Detect automatically" suggest a point. Leave both values empty to crop from the centre.', 'zirkel-image-focus'),
         ];
 
         return $fields;
@@ -155,8 +155,8 @@ final class FocalPointField
 
     public static function enqueue(): void
     {
-        wp_enqueue_style('auto-focal-point-picker', \AUTO_FOCAL_POINT_URL.'assets/css/picker.css', [], \AUTO_FOCAL_POINT_VERSION);
-        wp_enqueue_script('auto-focal-point-picker', \AUTO_FOCAL_POINT_URL.'assets/js/picker.js', ['jquery'], \AUTO_FOCAL_POINT_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
+        wp_enqueue_style('zirkel-image-focus-picker', \AUTO_FOCAL_POINT_URL.'assets/css/picker.css', [], \AUTO_FOCAL_POINT_VERSION);
+        wp_enqueue_script('zirkel-image-focus-picker', \AUTO_FOCAL_POINT_URL.'assets/js/picker.js', ['jquery'], \AUTO_FOCAL_POINT_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
     }
 
     public static function enqueueOnEditScreen(string $hook): void
@@ -168,14 +168,14 @@ final class FocalPointField
         self::enqueue();
 
         // The edit screen saves only on "Update"; the picker writes the point at once over REST instead, as the media modal does.
-        wp_add_inline_script('auto-focal-point-picker', 'window.afpPicker = '.wp_json_encode([
+        wp_add_inline_script('zirkel-image-focus-picker', 'window.afpPicker = '.wp_json_encode([
             'root' => esc_url_raw(rest_url()),
             'nonce' => wp_create_nonce('wp_rest'),
             'metaKey' => FocalPointStore::META_KEY,
             'i18n' => [
-                'saving' => __('Saving focal point …', 'auto-focal-point'),
-                'saved' => __('Focal point saved.', 'auto-focal-point'),
-                'failed' => __('The focal point could not be saved. It will be saved with "Update".', 'auto-focal-point'),
+                'saving' => __('Saving focal point …', 'zirkel-image-focus'),
+                'saved' => __('Focal point saved.', 'zirkel-image-focus'),
+                'failed' => __('The focal point could not be saved. It will be saved with "Update".', 'zirkel-image-focus'),
             ],
         ]).';', 'before');
     }

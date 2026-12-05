@@ -30,7 +30,7 @@ final class Plugin
         Elementor::register();
 
         if (defined('WP_CLI') && WP_CLI) {
-            \WP_CLI::add_command('auto-focal-point import', ImportCommand::class);
+            \WP_CLI::add_command('zirkel-image-focus import', ImportCommand::class);
         }
     }
 }

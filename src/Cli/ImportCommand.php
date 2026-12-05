@@ -42,9 +42,9 @@ final class ImportCommand
      *
      * ## EXAMPLES
      *
-     *     wp auto-focal-point import --dry-run
-     *     wp auto-focal-point import
-     *     wp auto-focal-point import --from=smartcrop,theia
+     *     wp zirkel-image-focus import --dry-run
+     *     wp zirkel-image-focus import
+     *     wp zirkel-image-focus import --from=smartcrop,theia
      *
      * @param  array<int, string>  $args
      * @param  array<string, mixed>  $assocArgs
@@ -131,7 +131,7 @@ final class ImportCommand
 
             if ($point === null) {
                 $invalid++;
-                WP_CLI::debug("Attachment {$attachmentId}: no usable {$source->name()} value, skipped.", 'auto-focal-point');
+                WP_CLI::debug("Attachment {$attachmentId}: no usable {$source->name()} value, skipped.", 'zirkel-image-focus');
 
                 continue;
             }
